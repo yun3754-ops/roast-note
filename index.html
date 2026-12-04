@@ -464,7 +464,8 @@ const app = {
     window.addEventListener("resize", () => this.draw());
     // 화면이 꺼졌다 켜지거나 새로고침돼도 진행 중인 배치의 타이머는 이어진다(시작 시각을 저장)
     if(this.run && !this.run.finished && this.run.t0){ this.tab("day"); this.runOpen(); }
-    document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("run").hidden) this.wake(true); });
+    else this.sRestore();
+    document.addEventListener("visibilitychange", () => { if(!document.hidden && (!$("run").hidden || (this.s && !this.s.done))) this.wake(true); });
   },
   tab(k){
     if(!$("t-"+k)) k = "beans";
@@ -606,6 +607,30 @@ const app = {
   /* ---------- 2. 로스팅 세션 ---------- */
   profile(){ return PROFILES.find(p => p.id === $("r-profile").value); },
   elapsed(){ return this.s ? (Date.now() - this.s.t0) / 1000 : 0; },
+  // 진행 중인 세션을 기록할 때마다 저장 → 화면이 꺼지거나 새로고침돼도 시작 시각·이벤트·온도가 이어진다
+  sSave(){
+    try { if(this.s){ const {res, ...keep} = this.s; localStorage.setItem("roast-session", JSON.stringify(keep)); } else localStorage.removeItem("roast-session"); }
+    catch(e){ this.notify("브라우저 저장소에 세션을 저장하지 못했습니다. 화면을 끄거나 새로고침하지 마세요."); }
+  },
+  sRestore(){
+    let s = null; try { s = JSON.parse(localStorage.getItem("roast-session") || "null"); } catch(e){}
+    if(!s || typeof s.t0 !== "number" || !s.ev || !Array.isArray(s.pts) || !PROFILES.some(p => p.id === s.profile)){ if(s) localStorage.removeItem("roast-session"); return; }
+    this.s = s;
+    $("r-profile").value = s.profile; if(s.weight) $("r-weight").value = s.weight;
+    if(s.charge != null){ $("r-charge").value = s.charge; $("r-charge").dataset.auto = "0"; }
+    $("r-cold").checked = !!s.cold; $("r-second").checked = !!s.second;
+    this.EVENTS.forEach(e => { const b = $("ev-"+e.k), v = s.ev[e.k]; b.disabled = s.done || !!v; b.textContent = e.label + (v ? " " + mmss(v.t) : ""); });
+    this.tab("roast");
+    if(s.done){
+      $("r-timer").textContent = mmss(s.ev.drop ? s.ev.drop.t : 0); $("r-result").style.display = "block"; $("b-start").disabled = false;
+      this.notify("배출까지 기록한 세션을 불러왔습니다. 배출 무게를 입력하고 저장하세요.");
+    } else {
+      $("b-start").disabled = true; $("r-result").style.display = "none";
+      clearInterval(this.timerId); this.timerId = setInterval(() => this.tick(), 250); this.tick(); this.wake(true);
+      this.notify("진행 중이던 로스팅 세션을 이어서 엽니다 (" + mmss(this.elapsed()) + " 경과).");
+    }
+    this.draw();
+  },
   async start(){
     if(this.s && !this.s.done && !(await this.ask("진행 중인 세션을 버리고 새로 시작할까요?"))) return;
     const temp = parseFloat($("r-temp").value), charge = parseFloat($("r-charge").value);
@@ -616,6 +641,7 @@ const app = {
     this.EVENTS.forEach(e => $("ev-"+e.k).disabled = false);
     $("b-start").disabled = true; $("r-result").style.display = "none"; $("r-analysis").innerHTML = "";
     clearInterval(this.timerId); this.timerId = setInterval(() => this.tick(), 250); this.tick();
+    this.sSave(); this.wake(true);
   },
   tick(){
     if(!this.s || this.s.done) return;
@@ -641,7 +667,7 @@ const app = {
     if(!this.s || this.s.done) return this.notify("먼저 투입(시작) 버튼을 눌러 주세요.");
     const T = parseFloat($("r-temp").value);
     if(isNaN(T)) return this.notify("온도를 입력해 주세요.");
-    this.s.pts.push({t: this.elapsed(), T}); this.draw();
+    this.s.pts.push({t: this.elapsed(), T}); this.sSave(); this.draw();
   },
   mark(k){
     if(!this.s || this.s.done || this.s.ev[k]) return;
@@ -656,6 +682,7 @@ const app = {
       $("r-result").style.display = "block"; $("b-start").disabled = false;
       $("r-alert").innerHTML = '<div class="alert">배출 완료. 4분 이내 실온까지 빠르게 냉각하고, 배출 무게를 입력해 결과를 분석하세요.</div>';
     }
+    this.sSave(); if(k === "drop") this.wake(false);
     this.draw();
   },
   // RoR(℃/분): 인접 기록점 사이 변화율을 30초 이상 간격으로 계산
@@ -752,7 +779,7 @@ const app = {
     this.reset(); this.tab(bn ? "beans" : "log");
   },
   reset(){
-    clearInterval(this.timerId); this.s = null;
+    clearInterval(this.timerId); this.s = null; this.sSave(); this.wake(false);
     $("r-timer").textContent = "0:00"; $("r-phase").textContent = "대기 중"; $("r-alert").innerHTML = "";
     $("r-result").style.display = "none"; $("r-analysis").innerHTML = ""; $("b-start").disabled = false;
     this.EVENTS.forEach(e => { const b = $("ev-"+e.k); b.disabled = true; b.textContent = e.label; });
@@ -1295,7 +1322,7 @@ const app = {
     const r = this.run; if(!r) return "";
     const recs = r.done.map(id => this.findBatch(id)).filter(Boolean);
     const rows = recs.map((b, i) => `<tr><td>#${i + 1}</td><td>${esc(b.bean)}<br><span class="small">${b.charge}℃ · ${b.events && b.events.c1s ? "1C " + mmss(b.events.c1s.t) + " · " : ""}배출 ${mmss(b.total)}${b.dtr != null ? " · DTR " + b.dtr.toFixed(1) + "%" : ""}</span></td>
-      <td style="width:110px"><input type="number" inputmode="decimal" placeholder="${b.weight}g 중" value="${b.out ?? ""}" onchange="app.daySetOut(${b.id}, this)"></td><td class="small" id="dl-${b.id}">${this.lossText(b)}</td></tr>`).join("");
+      <td style="width:110px"><input type="number" inputmode="decimal" placeholder="${b.weight}g 중" value="${b.out ?? ""}" data-bid="${esc(b.id)}" onchange="app.daySetOut(this.dataset.bid, this)"></td><td class="small" id="dl-${esc(b.id)}">${this.lossText(b)}</td></tr>`).join("");
     return `<div class="card"><h2>${r.finished ? "오늘 결과 · 배출 무게 입력" : `진행 중인 연속 로스팅 (배치 ${r.i + 1}/${r.q.length})`}</h2>
       ${recs.length ? `<table><tr><th></th><th>배치</th><th>배출 g</th><th>감량</th></tr>${rows}</table>` : '<p class="small">아직 끝난 배치가 없습니다.</p>'}
       ${recs.some(x => /비교/.test(x.note || "")) ? '<p class="small">배전도 비교 배치는 숙성 뒤 나란히 커핑해 산미·단맛·쓴맛 차이를 보고 취향 지점을 정하세요(지식 베이스 7.2). 평가는 「배치 기록」의 숙성 후 평가 칸에 남기면 됩니다.</p>' : ""}
@@ -1334,6 +1361,8 @@ const app = {
   runClose(){ $("run").hidden = true; document.body.style.overflow = ""; clearInterval(this.runTimer); this.wake(false); this.dayRender(); this.renderBeans(); },
   runClear(){ this.run = null; this.runSave(); this.dayRender(); },
   async wake(on){
+    // 한 번 로스팅 세션이나 연속 로스팅 중 하나라도 진행 중이면 화면 켜짐을 풀지 않는다
+    if(!on && ((this.s && !this.s.done) || !$("run").hidden)) return;
     try { if(on && "wakeLock" in navigator){ if(!this.wakeLock) this.wakeLock = await navigator.wakeLock.request("screen"); this.wakeLock.addEventListener("release", () => { this.wakeLock = null; }); }
       else if(!on && this.wakeLock){ await this.wakeLock.release(); this.wakeLock = null; } } catch(e){}
   },
@@ -1872,9 +1901,12 @@ const app = {
   dayOf(iso){ const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); },
   // 저장소(bean.json)에 있는 배치도 기록 목록에 보이도록 앱의 배치 형식으로 바꾼다
   fromBeanBatch(bean, b){
-    return {id: b.id, date: b.date, profile: b.profile || this.profileOf(bean).name, profileId: b.profileId || bean.profileId, beanId: bean.id, bean: bean.name,
-      charge: b.charge ?? null, cold: !!b.cold, second: !!b.second, env: b.env || "", note: b.note || "", weight: b.weightG, out: b.outG ?? null, loss: b.loss ?? null,
-      total: b.total ?? null, dev: b.dev ?? null, dtr: b.dtr ?? null, events: b.events || {}, points: b.points || [], tasting: b.tasting || "", manual: !!b.manual, heat: b.heat || [], targetLevel: b.targetLevel || null, targetLoss: b.targetLoss || null, fromRepo: true};
+    // 파일에서 온 값은 숫자가 글자("14.2")로 들어 있을 수 있어 숫자로 맞춘다(아니면 toFixed에서 기록 목록 전체가 멈춤)
+    const n = v => v == null || v === "" || !isFinite(Number(v)) ? null : Number(v), s = v => v == null ? "" : String(v);
+    const events = {}; Object.entries(b.events && typeof b.events === "object" ? b.events : {}).forEach(([k, v]) => { if(v && n(v.t) != null) events[k] = {t: n(v.t), T: n(v.T)}; });
+    return {id: b.id, date: b.date, profile: s(b.profile) || this.profileOf(bean).name, profileId: b.profileId || bean.profileId, beanId: bean.id, bean: bean.name,
+      charge: n(b.charge), cold: !!b.cold, second: !!b.second, env: s(b.env), note: s(b.note), weight: n(b.weightG), out: n(b.outG), loss: n(b.loss),
+      total: n(b.total), dev: n(b.dev), dtr: n(b.dtr), events, points: Array.isArray(b.points) ? b.points.filter(p => p && n(p.t) != null && n(p.T) != null).map(p => ({t: n(p.t), T: n(p.T)})) : [], tasting: s(b.tasting), manual: !!b.manual, heat: Array.isArray(b.heat) ? b.heat : [], targetLevel: b.targetLevel || null, targetLoss: Array.isArray(b.targetLoss) && b.targetLoss.length === 2 && b.targetLoss.every(v => n(v) != null) ? b.targetLoss.map(n) : null, fromRepo: true};
   },
   logList(){
     const tomb = this.tomb(), local = this.load(), ids = new Set(local.map(b => b.id)), extra = [];
@@ -1883,7 +1915,8 @@ const app = {
     }));
     return [...local, ...extra].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   },
-  findBatch(id){ return this.logList().find(b => b.id === id); },
+  // 배치 id는 이 기기 기록은 숫자, 저장소(bean.json) 기록은 글자일 수 있어 글자로 맞춰 비교한다
+  findBatch(id){ return this.logList().find(b => String(b.id) === String(id)); },
   upsertBatch(rec){
     const a = this.load(), i = a.findIndex(b => b.id === rec.id); if(i >= 0) a[i] = rec; else a.push(rec);
     a.sort((x, y) => String(y.date).localeCompare(String(x.date))); this.store(a);
@@ -1902,7 +1935,7 @@ const app = {
       <div><label>배출한 원두 (g)</label><input class="ed-out" type="number" value="${b.out ?? ""}"></div>
       <div><label>투입 온도 (℃)</label><input class="ed-charge" type="number" value="${b.charge ?? ""}"></div>
       <div><label>메모</label><input class="ed-note" value="${esc(b.note)}"></div></div>
-      <div class="row" style="margin-top:8px"><button class="pri" onclick="app.saveBatchEdit(${b.id}, this)">저장</button><button class="sec" onclick="app.cancelEdit()">취소</button></div></div>`;
+      <div class="row" style="margin-top:8px"><button class="pri" data-bid="${esc(b.id)}" onclick="app.saveBatchEdit(this.dataset.bid, this)">저장</button><button class="sec" onclick="app.cancelEdit()">취소</button></div></div>`;
   },
   saveBatchEdit(id, btn){
     const card = btn.closest(".card"), q = s => card.querySelector(s).value, b = this.findBatch(id); if(!b) return;
@@ -1975,7 +2008,7 @@ const app = {
     const all = this.logList(), box = $("log-out");
     if(!all.length){ box.innerHTML = '<div class="card">저장된 배치가 없습니다. 로스팅 세션에서 기록을 저장하거나 위의 「로스팅 수동 기록」을 이용하세요.</div>'; return; }
     box.innerHTML = all.map((b,i) => {
-      if(this.editing && this.editing.kind === "batch" && this.editing.id === b.id) return this.batchEditHtml(b);
+      if(this.editing && this.editing.kind === "batch" && String(this.editing.id) === String(b.id)) return this.batchEditHtml(b);
       const lv = b.loss != null ? levelOf(b.loss).name : "-", bn = b.beanId ? this.beans[b.beanId] : null;
       return `<div class="card"><div class="row" style="justify-content:space-between"><b>#${all.length-i} · ${esc(b.profile)}${b.manual ? ' <span class="tag">수동 기록</span>' : ""}</b><span class="small">${esc(new Date(b.date).toLocaleString("ko-KR"))}</span></div>
       <div class="kv"><b>생두</b><span>${esc(b.bean)||"-"}</span><b>생두 → 원두</b><span>투입 ${b.weight||"-"}g → 배출 <b>${b.out||"-"}g</b></span>
@@ -1987,13 +2020,13 @@ const app = {
       <b>환경/메모</b><span>${esc(b.env)} ${esc(b.note)}</span>
       <b>숙성 기준</b><span>${this.readyRange(b)}</span></div>
       <label style="margin-top:8px">숙성 후 평가 (추출 레시피, 향/산미/단맛/바디/여운, 점수, 다음 배치 변경점 1~2개)</label>
-      <textarea rows="2" onchange="app.setTasting(${b.id}, this.value)">${esc(b.tasting)}</textarea>
-      <div class="row" style="margin-top:6px"><button class="sec" onclick="app.edit('batch', ${b.id})">수정</button><button class="sec" onclick="app.del(${b.id})">삭제</button></div></div>`;
+      <textarea rows="2" data-bid="${esc(b.id)}" onchange="app.setTasting(this.dataset.bid, this.value)">${esc(b.tasting)}</textarea>
+      <div class="row" style="margin-top:6px" data-bid="${esc(b.id)}"><button class="sec" onclick="app.edit('batch', this.parentNode.dataset.bid)">수정</button><button class="sec" onclick="app.del(this.parentNode.dataset.bid)">삭제</button></div></div>`;
     }).join("");
   },
   setTasting(id, v){ const b = this.findBatch(id); if(b){ b.tasting = v; delete b.fromRepo; this.upsertBatch(b); } },
   async del(id){
-    if(await this.ask("이 배치를 삭제할까요? 남은 생두와 원두 재고가 다시 계산됩니다.")){ this.store(this.load().filter(b => b.id !== id)); this.addTomb("b:" + id); this.renderLog(); this.renderBeans(); }
+    if(await this.ask("이 배치를 삭제할까요? 남은 생두와 원두 재고가 다시 계산됩니다.")){ this.store(this.load().filter(b => String(b.id) !== String(id))); this.addTomb("b:" + id); this.renderLog(); this.renderBeans(); }
   },
   /* 화면 안 알림·확인·내보내기 창 (링크로 열린 페이지에서는 alert/confirm/다운로드가 막혀 있음) */
   toastT: null,
@@ -2050,13 +2083,13 @@ const app = {
   },
   brewBatchOpts(){
     const sel = $("b-batch"), cur = sel.value, list = this.logList().filter(b => b.loss != null).slice(0, 20);
-    sel.innerHTML = '<option value="">(직접 선택)</option>' + list.map(b => `<option value="${b.id}">${esc(this.dayOf(b.date).slice(5))} ${esc(b.bean || b.profile)} · ${b.loss.toFixed(1)}% ${levelOf(b.loss).name}</option>`).join("");
+    sel.innerHTML = '<option value="">(직접 선택)</option>' + list.map(b => `<option value="${esc(b.id)}">${esc(this.dayOf(b.date).slice(5))} ${esc(b.bean || b.profile)} · ${b.loss.toFixed(1)}% ${levelOf(b.loss).name}</option>`).join("");
     if([...sel.options].some(o => o.value === cur)) sel.value = cur;
   },
-  brewBatch(){ const b = this.findBatch(+$("b-batch").value); if(b) $("b-roast").value = levelOf(b.loss).key; this.brew(); },
+  brewBatch(){ const b = this.findBatch($("b-batch").value); if(b) $("b-roast").value = levelOf(b.loss).key; this.brew(); },
   // 고른 원두의 숙성 상태 (지식 베이스 5.1)
   restHtml(){
-    const b = this.findBatch(+$("b-batch").value); if(!b) return "";
+    const b = this.findBatch($("b-batch").value); if(!b) return "";
     const lv = levelOf(b.loss), light = lv.key === "light" || lv.key === "medlight";
     const d = DEGAS[$("b-type").value === "esp" ? "espresso" : light ? "drip-light" : "drip-medium"], days = Math.floor((Date.now() - new Date(b.date)) / 86400000);
     const st = days < d.min ? `<span class="warn">아직 이릅니다 (${d.min - days}일 더)</span>` : days <= d.max ? `<span class="ok">마시기 좋은 때</span>` : `<span class="small">권장 기간(${d.max}일)이 지났습니다 · 개봉 후 2~4주 안에 소진</span>`;
