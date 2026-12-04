@@ -833,22 +833,26 @@ const app = {
     try { this.beans = JSON.parse(localStorage.getItem("roast-beans") || "{}"); } catch(e){ this.beans = {}; }
     try { this.edits = JSON.parse(localStorage.getItem("roast-bean-edits") || "{}"); } catch(e){ this.edits = {}; }
   },
-  saveEdits(){ try { localStorage.setItem("roast-bean-edits", JSON.stringify(this.edits)); } catch(e){} },
+  // 저장 실패(저장공간 부족 등)는 조용히 넘기지 않고 알린다(같은 안내는 10초에 한 번)
+  saveFail(what){ const now = Date.now(); if(now - (this._saveFailAt || 0) < 10000) return; this._saveFailAt = now; this.notify(`${what}을(를) 브라우저 저장소에 저장하지 못했습니다(저장공간 부족 등). 「배치 기록 → JSON 내보내기」로 백업해 두세요.`); },
+  saveEdits(){ try { localStorage.setItem("roast-bean-edits", JSON.stringify(this.edits)); } catch(e){ this.saveFail("생두 수정 내용"); } },
   applyEdits(b){ const e = this.edits[b.id]; if(e) Object.assign(b, e); return b; },
   // 저장소(bean.json)에서 온 기록을 이 기기에서 지운 경우를 기억한다 ("b:"=배치, "s:"=재고)
   tomb(){ try { return new Set(JSON.parse(localStorage.getItem("roast-deleted") || "[]")); } catch(e){ return new Set(); } },
-  addTomb(key){ const t = this.tomb(); t.add(key); try { localStorage.setItem("roast-deleted", JSON.stringify([...t])); } catch(e){} },
-  saveBeans(){ try { localStorage.setItem("roast-beans", JSON.stringify(this.beans)); } catch(e){} },
+  addTomb(key){ const t = this.tomb(); t.add(key); try { localStorage.setItem("roast-deleted", JSON.stringify([...t])); } catch(e){ this.saveFail("삭제 표시"); } },
+  saveBeans(){ try { localStorage.setItem("roast-beans", JSON.stringify(this.beans)); } catch(e){ this.saveFail("내 생두"); } },
   validBean(b){ return !!b && typeof b === "object" && typeof b.id === "string" && b.id !== "" && typeof b.name === "string" && PROFILES.some(p => p.id === b.profileId) && Number(b.purchasedG) > 0; },
   importBeans(files){
-    [...files].forEach(f => f.text().then(t => {
-      try {
-        [].concat(JSON.parse(t)).forEach(b => {
-          if(this.validBean(b)) this.beans[b.id] = this.applyEdits(b);
-          else this.notify(f.name + ": bean.json 형식이 올바르지 않습니다 (id, name, profileId, purchasedG 필요).");
-        });
-        this.saveBeans(); this.renderBeans();
-      } catch(e){ this.notify(f.name + ": JSON을 읽을 수 없습니다."); }
+    [...files].forEach(f => f.text().then(async t => {
+      let list;
+      try { list = [].concat(JSON.parse(t)); } catch(e){ return this.notify(f.name + ": JSON을 읽을 수 없습니다."); }
+      for(const b of list){
+        if(!this.validBean(b)){ this.notify(f.name + ": bean.json 형식이 올바르지 않습니다 (id, name, profileId, purchasedG 필요)."); continue; }
+        // 이미 있는 생두는 묻고 바꾼다(정보 수정으로 고친 칸은 바꾼 뒤에도 유지)
+        if(this.beans[b.id] && !(await this.ask(`「${this.beans[b.id].name}」이(가) 이미 있습니다. 파일의 내용으로 바꿀까요?\n(「정보 수정」으로 고친 칸은 그대로 남습니다)`))) continue;
+        this.beans[b.id] = this.applyEdits(b);
+      }
+      this.saveBeans(); this.renderBeans();
     }));
     $("bn-file").value = "";
   },
@@ -1019,7 +1023,7 @@ const app = {
   // 향미 칩: 생두 수가 많은 순, 누르면 켜고 끔
   buyFlavorChips(){
     const keys = Object.keys(this.flavorCount).sort((a, b) => this.flavorCount[b] - this.flavorCount[a]);
-    $("bf-flavors").innerHTML = keys.map(k => `<button class="${this.flavorSel.includes(k) ? "on" : ""}" onclick="app.buyFlavor('${k.replace(/'/g, "")}')">${esc(k)} (${this.flavorCount[k]})</button>`).join("");
+    $("bf-flavors").innerHTML = keys.map(k => `<button class="${this.flavorSel.includes(k) ? "on" : ""}" data-k="${esc(k)}" onclick="app.buyFlavor(this.dataset.k)">${esc(k)} (${this.flavorCount[k]})</button>`).join("");
   },
   buyFlavor(k){ this.flavorSel = this.flavorSel.includes(k) ? this.flavorSel.filter(x => x !== k) : [...this.flavorSel, k]; this.buyFlavorChips(); this.buyRender(); },
   buyReset(){ ["bf-q", "bf-site", "bf-country", "bf-proc", "bf-tier", "bf-var", "bf-year", "bf-decaf", "bf-dmethod", "bf-level", "bf-max"].forEach(id => { $(id).value = ""; }); $("bf-sort").value = "value";
@@ -1084,7 +1088,7 @@ const app = {
         <button class="${this.buyMine(i) ? "sec" : "pri"}" onclick="app.buyRegOpen('${i.id}')">${this.buyMine(i) ? "또 구매함" : "구매함 → 내 생두"}</button>
         ${i.soldOut ? "" : inCart ? `<button class="sec" onclick="app.cartAdd('${i.id}', 1)">＋1kg (지금 ${inCart.kg}kg)</button>` : `<button class="sec" onclick="app.cartAdd('${i.id}', 1)">구매 계획에 담기</button>`}</div></div>`;
   },
-  cartSave(){ try { localStorage.setItem("roast-cart", JSON.stringify(this.cart)); } catch(e){} },
+  cartSave(){ try { localStorage.setItem("roast-cart", JSON.stringify(this.cart)); } catch(e){ this.saveFail("구매 계획"); } },
   cartAdd(id, d){
     const c = this.cart.find(x => x.id === id);
     if(c){ c.kg = Math.max(0, c.kg + d); if(!c.kg) this.cart = this.cart.filter(x => x !== c); } else if(d > 0) this.cart.push({id, kg: d});
@@ -1179,8 +1183,8 @@ const app = {
     try { this.run = JSON.parse(localStorage.getItem("roast-run") || "null"); } catch(e){ this.run = null; }
     try { this.heatNames = JSON.parse(localStorage.getItem("roast-heat-names") || "{}"); } catch(e){ this.heatNames = {}; }
   },
-  daySave(){ try { localStorage.setItem("roast-day", JSON.stringify(this.day)); } catch(e){} },
-  runSave(){ try { if(this.run) localStorage.setItem("roast-run", JSON.stringify(this.run)); else localStorage.removeItem("roast-run"); } catch(e){} },
+  daySave(){ try { localStorage.setItem("roast-day", JSON.stringify(this.day)); } catch(e){ this.saveFail("연속 로스팅 계획"); } },
+  runSave(){ try { if(this.run) localStorage.setItem("roast-run", JSON.stringify(this.run)); else localStorage.removeItem("roast-run"); } catch(e){ this.saveFail("진행 중인 연속 로스팅"); } },
   activeBeans(){ return Object.values(this.beans).filter(b => !this.isConsumed(b)); },
   dayAddRow(beanId, quiet){
     const act = this.activeBeans(); if(!act.length) return this.notify("「내 생두」에서 생두를 먼저 등록해 주세요.");
@@ -1215,7 +1219,7 @@ const app = {
     const hp = {...(b.heatPlan || {})}; if(val) hp[key] = val; else delete hp[key];
     b.heatPlan = hp; this.edits[id] = {...(this.edits[id] || {}), heatPlan: hp}; this.saveEdits(); this.saveBeans(); this.dayRender();
   },
-  setHeatName(lv, val){ this.heatNames[lv] = val.trim(); try { localStorage.setItem("roast-heat-names", JSON.stringify(this.heatNames)); } catch(e){} this.dayRender(); },
+  setHeatName(lv, val){ this.heatNames[lv] = val.trim(); try { localStorage.setItem("roast-heat-names", JSON.stringify(this.heatNames)); } catch(e){ this.saveFail("버너 위치 이름"); } this.dayRender(); },
   // 배치 순서. 고가 생두처럼 bean.batchPlan이 있으면 남은 계획 단계의 투입량·목표 감량을 쓴다(지식 베이스 4.1).
   // 배치마다 목표 배전도(level)와 목표 감량(loss)을 정한다.
   // 행의 목표: 비우면 생두의 목표 배전도, "compare"면 추천 구간의 배전도를 배치마다 나눠 볶는다(지식 베이스 7.2 배전도 비교).
