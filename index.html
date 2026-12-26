@@ -11,10 +11,11 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>홈로스팅 노트</title>
+<meta name="claude:search" content="홈로스팅 기록 앱. 생두 등록과 재고, 투입 온도 제안, 연속 로스팅 타이머와 제스처 모드, 온도 곡선 비교, 맛 점수, 배치 원가, 핸드드립 추출 타이머, 생두 가격 비교와 전체 백업을 한 화면에서 쓴다. 커피 로스팅 로그, 로스팅 일지.">
 <style>
-:root{--bg:#f6f1ea;--card:#fffdf9;--ink:#2b211b;--mute:#7a6a5d;--line:#e2d7c8;--accent:#8a4b24;--accent2:#c9894f;--ok:#2f7d4f;--warn:#b7791f;--bad:#b3392e;--on:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1511;--card:#251d17;--ink:#f1e8de;--mute:#a8998a;--line:#3a2e25;--accent:#d98e57;--accent2:#a8683a;--ok:#5fbf86;--warn:#e0a94a;--bad:#e5736a;--on:#1b1511;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1b1511;--card:#251d17;--ink:#f1e8de;--mute:#a8998a;--line:#3a2e25;--accent:#d98e57;--accent2:#a8683a;--ok:#5fbf86;--warn:#e0a94a;--bad:#e5736a;--on:#1b1511;color-scheme:dark}
+:root{--bg:#f6f1ea;--card:#fffdf9;--ink:#2b211b;--mute:#7a6a5d;--line:#e2d7c8;--accent:#8a4b24;--accent2:#c9894f;--ok:#2f7d4f;--warn:#b7791f;--bad:#b3392e;--on:#fff;--c1:#8a4b24;--c2:#2a78d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1511;--card:#251d17;--ink:#f1e8de;--mute:#a8998a;--line:#3a2e25;--accent:#d98e57;--accent2:#a8683a;--ok:#5fbf86;--warn:#e0a94a;--bad:#e5736a;--on:#1b1511;--c1:#c87f49;--c2:#5598e7;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1b1511;--card:#251d17;--ink:#f1e8de;--mute:#a8998a;--line:#3a2e25;--accent:#d98e57;--accent2:#a8683a;--ok:#5fbf86;--warn:#e0a94a;--bad:#e5736a;--on:#1b1511;--c1:#c87f49;--c2:#5598e7;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 header{padding:14px 16px 0;max-width:900px;margin:0 auto}
@@ -50,10 +51,25 @@ ul{margin:6px 0;padding-left:20px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:520px;width:100%;display:grid;gap:10px}
 .box textarea{font:12px/1.4 ui-monospace,monospace}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:60}
+#toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:60}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 .chips button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.evbtns button.rec:disabled{opacity:1;font-weight:700;color:var(--ink);background:var(--bg);border:2px solid var(--ok);cursor:default}
+#savebar{position:fixed;left:0;right:0;top:0;z-index:55;background:var(--bad);color:var(--on);padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#savebar button{border:1px solid var(--on);background:transparent;color:var(--on);border-radius:8px;padding:6px 10px;font:inherit}
+#dlg-msg{white-space:pre-line}
+#run.gest,#run.gest *{touch-action:none;user-select:none;-webkit-user-select:none}
+#run.gest .tapctl,#run:not(.gest) .gestctl{display:none!important}
+.gest-help{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:15px;text-align:center;color:var(--mute)}
+.gest-help b{color:var(--ink)}
+#run-gest{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:40px;font-weight:700;line-height:1.3;background:var(--bg);color:var(--mute);pointer-events:none}
+#run-gest.go{background:var(--accent);color:var(--on)}
+.run-temp{display:flex;gap:8px;justify-content:center;align-items:center}
+.run-temp input{width:120px}
+.bt-time{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+tr.now td{background:var(--bg);font-weight:700}
+.key{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
 .evbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
 #run{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:700px;margin:0 auto}
 .run-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
@@ -105,6 +121,7 @@ ul{margin:6px 0;padding-left:20px}
 
 <!-- 2. 로스팅 세션 -->
 <section id="t-roast">
+  <div class="safety-slot"></div>
   <div class="card">
     <div class="row">
       <div style="flex:1;min-width:180px"><label>내 생두</label><select id="r-beansel" onchange="app.selBean()"></select></div>
@@ -127,7 +144,8 @@ ul{margin:6px 0;padding-left:20px}
       <button class="pri" id="b-start" onclick="app.start()">▶ 투입(시작)</button>
     </div>
     <div class="evbtns" id="r-events"></div>
-    <div class="small">이벤트 버튼은 누른 시각과 온도 입력란의 값을 함께 기록합니다. 온도는 30초~1분마다 기록하면 RoR 곡선이 그려집니다.</div>
+    <div class="row" style="margin-bottom:8px"><button class="sec" id="b-undo" onclick="app.undoMark()" hidden>↶ 방금 누른 것 취소</button></div>
+    <div class="small">이벤트 버튼은 누른 시각과 온도 입력란의 값을 함께 기록하고, 입력란은 비웁니다. 온도는 30초~1분마다 기록하면 RoR 곡선이 그려집니다.</div>
   </div>
   <div class="card"><h2>온도·RoR 곡선</h2><canvas id="chart" width="860" height="240"></canvas></div>
   <div class="card" id="r-result" style="display:none">
@@ -140,7 +158,7 @@ ul{margin:6px 0;padding-left:20px}
       <div><label>실내 온도/날씨</label><input id="r-env"></div>
     </div>
     <label style="margin-top:8px">화력 변경·메모</label><textarea id="r-note" rows="2" placeholder="예: 3:40 강→중, 7:50 중→약"></textarea>
-    <div class="row" style="margin-top:8px"><button class="pri" onclick="app.saveBatch()">배치 저장</button><button class="sec" onclick="app.reset()">초기화</button></div>
+    <div class="row" style="margin-top:8px"><button class="pri" onclick="app.saveBatch()">배치 저장</button><button class="sec" onclick="app.resetAsk()">초기화</button></div>
   </div>
 </section>
 
@@ -149,10 +167,10 @@ ul{margin:6px 0;padding-left:20px}
   <div class="card">
     <h2>상품 페이지로 등록</h2>
     <p class="small">세웅지씨·커피리브레 생두 상세 페이지의 글을 전체 선택해 복사하고 아래에 붙여 넣으면 가장 정확합니다. 생두명·원산지·지역·농장·고도·품종·가공·컵 노트·수확연도·가격(1kg 기준)을 읽어 등록 폼을 채웁니다.</p>
-    <textarea id="paste-text" rows="3" placeholder="상품 상세 페이지 글을 여기에 붙여 넣기"></textarea>
+    <textarea id="paste-text" aria-label="상품 상세 페이지 글" rows="3" placeholder="상품 상세 페이지 글을 여기에 붙여 넣기"></textarea>
     <div class="row" style="margin-top:6px"><button class="sec" onclick="app.readPasted()">붙여 넣은 글 읽기</button></div>
     <p class="small" style="margin-top:10px">또는 상품 화면 캡처를 고르세요. <b>한 생두의 캡처 2~3장(이름·가격 화면, 원산지·고도 표 화면, 생두 정보 화면)을 한꺼번에</b> 고르면 합쳐서 읽습니다. 사진은 폰 안에서만 처리되고 어디로도 전송되지 않습니다. 처음 한 번은 인식 데이터(약 10MB)를 내려받습니다. 읽은 값은 꼭 확인하고 고쳐 주세요.</p>
-    <input id="ocr-file" type="file" accept="image/*" multiple onchange="app.ocr(this.files)">
+    <input id="ocr-file" aria-label="상품 화면 캡처 고르기" type="file" accept="image/*" multiple onchange="app.ocr(this.files)">
     <div class="row" style="margin-top:6px"><button class="sec" id="ocr-reset" hidden onclick="app.ocrReset()">새 생두로 다시 시작</button></div>
     <div class="small" id="ocr-status" role="status" style="margin-top:8px"></div>
     <details id="ocr-raw" hidden><summary class="small">인식된 원문 보기</summary><pre id="ocr-text" style="white-space:pre-wrap;font-size:12px;overflow-x:auto"></pre></details>
@@ -192,12 +210,13 @@ ul{margin:6px 0;padding-left:20px}
   <details class="small" style="margin-top:4px">
     <summary style="cursor:pointer">고급: bean.json 파일 불러오기</summary>
     <p>Claude가 저장소에 등록해 준 생두 파일(<code>bean.json</code>)을 가져올 때만 사용합니다.</p>
-    <input id="bn-file" type="file" accept=".json,application/json" multiple style="width:auto" onchange="app.importBeans(this.files)">
+    <input id="bn-file" aria-label="bean.json 파일 고르기" type="file" accept=".json,application/json" multiple style="width:auto" onchange="app.importBeans(this.files)">
   </details>
 </section>
 
 <!-- 오늘 로스팅: 연속 배치 계획 한 페이지 + 탭 한 번 진행 -->
 <section id="t-day">
+  <div class="safety-slot"></div>
   <div id="day-result"></div>
   <div class="card">
     <h2>로스팅 계획</h2>
@@ -206,6 +225,7 @@ ul{margin:6px 0;padding-left:20px}
     <div class="row" style="margin-top:8px">
       <button class="sec" onclick="app.dayAddRow()">＋ 생두 추가</button>
       <label style="margin:0 0 8px"><input type="checkbox" id="day-cold" style="width:auto" onchange="app.day.cold = this.checked; app.daySave(); app.dayRender()"> 겨울·바람 부는 날</label>
+      <label style="margin:0 0 8px"><input type="checkbox" id="day-gest" style="width:auto" onchange="app.gestSet(this.checked)"> 제스처 모드 (진행 화면을 밀어서 조작)</label>
     </div>
     <details class="small" style="margin-top:8px"><summary style="cursor:pointer">내 버너 눈금 (휴대용 가스버너 다이얼 위치 적어 두기)</summary>
       <p>앱은 화력을 강·중강·중·중약·약 다섯 단계로 안내합니다. 각 단계가 내 버너의 어느 위치인지 적어 두면 가이드와 진행 화면에 함께 나옵니다. 예: 「끝까지」, 「눈금 3」, 「불꽃 2cm」.</p>
@@ -273,6 +293,7 @@ ul{margin:6px 0;padding-left:20px}
         <option value="green_set">남은 생두 실측값으로 맞추기</option><option value="green_in">생두 추가 입고 (+)</option>
         <option value="green_out">생두 차감 (결점두·폐기·오차) (−)</option><option value="roasted_use">원두 사용 (추출·선물·판매) (−)</option></select></div>
       <div><label id="st-g-label">실측한 남은 생두 (g)</label><input id="st-g" type="number" step="1" inputmode="decimal"></div>
+      <div id="st-price-wrap" hidden><label>kg당 가격 (원, 원가 계산용)</label><input id="st-price" type="number" inputmode="numeric"></div>
       <div><label>날짜</label><input id="st-date" type="date"></div>
       <div><label>메모</label><input id="st-note"></div>
     </div>
@@ -291,6 +312,16 @@ ul{margin:6px 0;padding-left:20px}
   <div class="row" style="margin-bottom:10px">
     <button class="sec" onclick="app.exportCsv()">CSV 내보내기</button>
     <button class="sec" onclick="app.exportJson()">JSON 내보내기</button>
+  </div>
+  <div class="card">
+    <h2>전체 백업</h2>
+    <p class="small">생두·배치·재고·계획·버너 눈금을 한 파일에 담습니다. 휴대폰을 바꿀 때 새 휴대폰에서 불러오세요. <span id="bk-last"></span></p>
+    <div class="row"><button class="pri" onclick="app.backup()">전체 백업 만들기</button></div>
+    <details class="small" style="margin-top:10px"><summary style="cursor:pointer">백업 불러오기</summary>
+      <p>이 기기의 기록을 백업 내용으로 <b>통째로 바꿉니다</b>. 바꾸기 전에 한 번 더 묻습니다.</p>
+      <div><label>백업 파일</label><input id="bk-file" type="file" accept=".json,application/json" onchange="app.restoreFile(this.files)"></div>
+      <div style="margin-top:8px"><label>또는 백업 글 붙여 넣기</label><textarea id="bk-text" rows="3"></textarea></div>
+      <button class="sec" style="margin-top:6px" onclick="app.restore($('bk-text').value)">붙여 넣은 백업 불러오기</button></details>
   </div>
   <div id="log-out"></div>
 </section>
@@ -315,12 +346,13 @@ ul{margin:6px 0;padding-left:20px}
       <div><label>방식</label><select id="b-type" onchange="app.brew()"><option value="drip">핸드드립</option><option value="esp">에스프레소</option></select></div>
       <div><label>배전도</label><select id="b-roast" onchange="app.brew()"></select></div>
       <div><label>진하기</label><select id="b-str" onchange="app.brewStr()"><option value="strong">진하게</option><option value="normal" selected>보통</option><option value="light">연하게</option></select></div>
-      <div><label>원두량 (g)</label><input id="b-dose" type="number" inputmode="decimal" value="20" oninput="app.brew()"></div>
+      <div><label>원두량 (g)</label><input id="b-dose" type="number" inputmode="decimal" value="20" oninput="$('b-water').value = ''; app.brew()"></div>
       <div id="b-water-wrap"><label>또는 만들 양 (물 g)</label><input id="b-water" type="number" inputmode="decimal" placeholder="예: 320" oninput="app.brewWater()"></div>
       <div id="b-ratio-wrap"><label>비율 1:<span id="b-ratio-v">16</span> (미세 조정)</label><input id="b-ratio" type="range" min="15" max="17" step="0.5" value="16" oninput="app.brewRatio()"></div>
     </div>
     <div id="brew-out" style="margin-top:10px"></div>
   </div>
+  <div class="card"><h2>추출 타이머</h2><div id="bt-out"></div></div>
   <div class="card">
     <h2>추출 수율(EY) 계산</h2>
     <div class="grid">
@@ -348,17 +380,21 @@ ul{margin:6px 0;padding-left:20px}
 </main>
 <!-- 연속 로스팅 진행 화면: 큰 버튼 하나로 투입 → 옐로우 → 1차 크랙 → 배출 -->
 <div id="run" hidden>
-  <div class="run-top"><span id="run-info"></span><button class="sec" onclick="app.runEnd()">그만하기</button></div>
+  <div class="run-top"><span id="run-info"></span><span style="flex:0 0 auto"><button class="sec" id="run-gbtn" onclick="app.gestSet(!app.gesture)">제스처</button> <button class="sec" onclick="app.runEnd()">그만하기</button></span></div>
   <div id="run-timer" class="run-timer">0:00</div>
   <div id="run-target" class="run-target"></div>
   <div id="run-heat" class="run-heat"></div>
   <div id="run-alert" class="run-alert" hidden></div>
-  <button id="run-big" class="run-big" onclick="app.runTap()"></button>
-  <div class="run-sub"><button class="sec" onclick="app.runUndo()">↶ 방금 누른 것 취소</button><span id="run-charge"></span></div>
+  <button id="run-big" class="run-big" onclick="app.runBig(event)"></button>
+  <div class="gest-help gestctl"><span><b>→</b> 다음 단계 기록</span><span><b>←</b> 방금 것 취소</span><span><b>↑</b> <span class="gest-v"></span> 올리기</span><span><b>↓</b> <span class="gest-v"></span> 내리기</span></div>
+  <div class="run-temp tapctl" id="run-temp-row"><input id="run-temp" type="number" inputmode="decimal" aria-label="온도계 눈금 (℃, 선택)" placeholder="온도 ℃ (선택)"><button class="sec" onclick="app.runTemp()">온도 기록</button></div>
+  <div id="run-gest" hidden></div>
+  <div class="run-sub tapctl"><button class="sec" onclick="app.runUndo()">↶ 방금 누른 것 취소</button><span id="run-charge"></span></div>
 </div>
-<div id="dlg" class="ov" hidden><div class="box">
+<div id="savebar" role="alert" hidden><span>저장하지 못한 기록이 있습니다. 앱을 닫으면 사라집니다.</span><span><button onclick="app.backup()">백업</button> <button onclick="app.retryPending()">다시 저장</button></span></div>
+<div id="dlg" class="ov" role="dialog" aria-modal="true" aria-labelledby="dlg-msg" hidden><div class="box">
   <div id="dlg-msg"></div>
-  <textarea id="dlg-text" rows="8" readonly hidden></textarea>
+  <textarea id="dlg-text" rows="8" readonly hidden aria-label="내보낼 내용"></textarea>
   <div class="row" id="dlg-btns"></div>
 </div></div>
 <div id="toast" role="status" hidden></div>
@@ -434,6 +470,24 @@ const DEGAS = {
   "cupping":{label:"커핑 평가", min:0.33, max:1, note:"로스팅 후 8~24시간 (SCA 기준)"}
 };
 
+// 첫 로스팅 전 안전 안내. 채프 제거는 지식 베이스 3.3, 나머지는 가스버너·고온 기구의 일반 안전 수칙(지식 베이스에 없는 내용)
+const SAFETY = [
+  ["환기", "창문을 열고 후드나 환풍기를 켭니다. 밀폐된 곳에서 가스버너를 쓰면 일산화탄소에 중독될 수 있습니다."],
+  ["화재", "로스팅 중에는 자리를 비우지 않습니다. 채프는 매 배치 후 치우고, 주변의 종이·행주를 멀리 둡니다. 소화기를 손 닿는 곳에 둡니다."],
+  ["불이 붙으면", "버너부터 끕니다. 뜨거운 로스터에 물을 붓지 않습니다."],
+  ["부탄가스", "가스통이 뜨거워지지 않는지 확인합니다. 로스터나 받침이 가스통 위를 덮지 않게 놓습니다."],
+  ["화상", "드럼·메쉬플레이트·막 배출한 원두는 매우 뜨겁습니다. 내열 장갑을 끼고, 아이와 반려동물이 다가오지 못하게 합니다."]
+];
+// 맛 평가 항목(지식 베이스 9장 템플릿)과, 추출을 바꿔도 남는 로스팅 문제(6.5·2.4장)
+const SCORES = ["향", "산미", "단맛", "바디", "여운"];
+const FLAWS = {
+  burnt: {label: "탄내·연기·재 맛 (과열)", hint: "탄내: 1차 크랙 30~60초 전 화력을 미리 낮추세요."},
+  under: {label: "풀·땅콩·곡물 맛 (덜 익음)", hint: "풀·곡물 맛: 투입 온도보다 디벨롭 시간을 목표 상한 쪽으로 늘려 보세요."},
+  baked: {label: "밍밍·빵·종이 맛 (베이킹)", hint: "밍밍·종이 맛: 중반 화력을 유지하고 총 시간을 줄여 보세요."},
+  ferment: {label: "과한 발효향·식초 맛", hint: "과한 발효향: 디벨롭을 짧게 하세요. 가공 결점이면 로스팅으로 해결되지 않습니다."}
+};
+const kindOf = t => /게이샤|게샤|geisha|gesha/i.test(t) ? "gesha" : /예멘|yemen/i.test(t) ? "yemen" : /엑셀사|excelsa/i.test(t) ? "excelsa" : /로부스타|robusta|cxr/i.test(t) ? "robusta" : "";
+
 /* ============ 앱 ============ */
 const app = {
   // 세션 상태
@@ -444,6 +498,44 @@ const app = {
     {k:"c1s", label:"1차 크랙 시작"}, {k:"c1e", label:"1차 크랙 종료"},
     {k:"c2", label:"2차 크랙"}, {k:"drop", label:"배출", drop:true}
   ],
+
+  /* ---------- 저장: 실패하면 화면 메모리에 붙들고 알린다 ---------- */
+  pending: {},
+  put(key, val){
+    const j = JSON.stringify(val); let ok = true;
+    try { localStorage.setItem(key, j); } catch(e){ ok = false; try { ok = localStorage.getItem(key) === j; } catch(_){} }
+    if(ok) delete this.pending[key]; else this.pending[key] = j;
+    if(ok && Object.keys(this.pending).length) this.flush();
+    this.saveBar(); return ok;
+  },
+  get(key, def){ try { const j = this.pending[key] ?? localStorage.getItem(key); return j == null ? def : JSON.parse(j) ?? def; } catch(e){ return def; } },
+  drop(key){ delete this.pending[key]; try { localStorage.removeItem(key); } catch(e){} this.saveBar(); },
+  flush(){ Object.entries(this.pending).forEach(([k, j]) => { try { localStorage.setItem(k, j); delete this.pending[k]; } catch(e){} }); },
+  hasPending(){ return Object.keys(this.pending).length > 0; },
+  saveBar(){ $("savebar").hidden = !this.hasPending(); },
+  retryPending(){ this.flush(); this.saveBar(); this.notify(this.hasPending() ? "아직 저장하지 못했습니다. 「백업」으로 파일을 남긴 뒤 휴대폰의 저장 공간을 비워 주세요." : "모두 저장했습니다."); },
+  // 저장에 성공했을 때만 성공 문구를 보여 준다
+  saved(msg){ this.notify(this.hasPending() ? "저장하지 못했습니다. 휴대폰의 저장 공간을 확인하고, 위쪽 「백업」을 눌러 기록을 남겨 주세요." : msg); },
+  // 이름표(label)와 바로 뒤 입력칸을 연결한다(화면 낭독기용). 나중에 그려지는 칸도 함께 처리한다.
+  linkSeq: 0,
+  linkLabels(){
+    document.querySelectorAll("label:not([for])").forEach(l => {
+      const c = l.nextElementSibling; if(l.querySelector("input") || !c || !c.matches("input,select,textarea")) return;
+      if(!c.id) c.id = "f" + (++this.linkSeq); l.htmlFor = c.id;
+    });
+  },
+  /* ---------- 안전 안내 ---------- */
+  safetyRender(){
+    const ok = this.get("roast-safety", false), items = `<ul>${SAFETY.map(([k, v]) => `<li><b>${k}</b>: ${v}</li>`).join("")}</ul>`;
+    document.querySelectorAll(".safety-slot").forEach(el => { el.innerHTML = ok ? `<details class="card small"><summary style="cursor:pointer">안전 수칙 다시 보기</summary>${items}</details>`
+      : `<div class="card" style="border-color:var(--warn)"><h2>볶기 전에 확인하세요</h2>${items}<button class="pri" onclick="app.safetyOk()">확인했습니다</button></div>`; });
+  },
+  safetyOk(){ this.put("roast-safety", true); this.safetyRender(); },
+  async safetyCheck(){
+    if(this.get("roast-safety", false)) return true;
+    const ok = await this.ask("볶기 전에 확인하세요.\n\n" + SAFETY.map(([k, v]) => `• ${k}: ${v}`).join("\n"), "확인했습니다");
+    if(ok) this.safetyOk(); return ok;
+  },
 
   init(){
     const tabs = [["buy","생두 구매"],["beans","내 생두"],["day","로스팅"],["brew","추출·숙성"],["log","배치 기록"],["diag","진단"],["plan","프로파일 추천"],["roast","상세 세션"]];
@@ -460,12 +552,16 @@ const app = {
     $("p-dens-help").textContent = "대략 0.72 이상 고밀도, 0.65 이하 저밀도.";
     this.brew(); this.ey(); this.degas(); this.cup(); this.renderLog();
     this.loadBeans(); this.dayLoad(); this.renderBeans(); this.loadRepoBeans(false); this.showSuggest();
+    this.safetyRender(); this.gestInit(); this.btRender();
+    this.linkLabels(); let lk = 0; new MutationObserver(() => { if(!lk) lk = setTimeout(() => { lk = 0; this.linkLabels(); }, 50); }).observe(document.body, {childList: true, subtree: true});
+    ["input", "change"].forEach(ev => $("t-roast").addEventListener(ev, e => this.sSync(e.target.id)));
+    window.addEventListener("beforeunload", e => { if(this.hasPending()){ e.preventDefault(); e.returnValue = ""; } });
     this.tab(location.hash.slice(1) || "beans");
     window.addEventListener("resize", () => this.draw());
     // 화면이 꺼졌다 켜지거나 새로고침돼도 진행 중인 배치의 타이머는 이어진다(시작 시각을 저장)
     if(this.run && !this.run.finished && this.run.t0){ this.tab("day"); this.runOpen(); }
     else this.sRestore();
-    document.addEventListener("visibilitychange", () => { if(!document.hidden && (!$("run").hidden || (this.s && !this.s.done))) this.wake(true); });
+    document.addEventListener("visibilitychange", () => { if(!document.hidden && (!$("run").hidden || (this.s && !this.s.done) || this.bt)) this.wake(true); });
   },
   tab(k){
     if(!$("t-"+k)) k = "beans";
@@ -513,7 +609,7 @@ const app = {
   toRoast(id, w){
     $("r-beansel").value = "";
     $("r-profile").value = id; if(w) $("r-weight").value = w;
-    this.tab("roast");
+    $("r-beanhint").innerHTML = ""; this.showSuggest(); this.sSync(); this.tab("roast");
   },
   // 생두 조건 → 로스팅 보정 팁 (지식 베이스 1장·3.3장·4.1장)
   tips(o){
@@ -538,18 +634,29 @@ const app = {
   /* ---------- 투입 온도 제안 ---------- */
   // 직전 배치의 옐로우 시각을 목표와 비교해 다음 투입 온도를 제안한다. 10초 이내 오차는 유지하고 한 번에 최대 ±10℃만 움직인다.
   // 1차 크랙만 어긋나면 투입 온도가 아니라 메일라드 구간 화력을 조정하도록 안내한다.
-  suggestFrom(last, p){
+  // 2분 전에 찍힌 옐로우는 잘못 누른 기록으로 보고 계산에서 뺀다. rows(같은 생두의 배치들)를 주면 맛 평가의 로스팅 문제도 반영한다.
+  suggestFrom(last, p, rows){
     if(!last || last.charge == null) return null;
-    const ev = last.events || {}, y = ev.yellow ? ev.yellow.t : null, c1 = ev.c1s ? ev.c1s.t : null, hints = [];
+    const ev = last.events || {}, bad = !!ev.yellow && ev.yellow.t < 120, y = ev.yellow && !bad ? ev.yellow.t : null, c1 = ev.c1s ? ev.c1s.t : null, hints = [];
     const yr = `${mmss(p.yellow[0])}~${mmss(p.yellow[1])}`;
     let d = 0, why;
-    if(y == null) why = "옐로우 시각이 기록되지 않아 같은 투입 온도를 유지합니다.";
+    if(bad) why = `옐로우가 ${mmss(ev.yellow.t)}로 너무 일러 잘못 누른 기록으로 보고 뺐습니다. 같은 투입 온도를 유지합니다.`;
+    else if(y == null) why = "옐로우 시각이 기록되지 않아 같은 투입 온도를 유지합니다.";
     else if(y < p.yellow[0] - 10){ const g = Math.round(p.yellow[0] - y); d = g > 30 ? -10 : -5; why = `옐로우 ${mmss(y)}가 목표(${yr})보다 ${g}초 빨랐습니다. 건조가 너무 빠르면 스코칭·건조 부족 위험이 있습니다.`; }
     else if(y > p.yellow[1] + 10){ const g = Math.round(y - p.yellow[1]); d = g > 30 ? 10 : 5; why = `옐로우 ${mmss(y)}가 목표(${yr})보다 ${g}초 늦었습니다. 초반 열량이 부족하면 풋내가 납니다.`; }
     else why = `옐로우 ${mmss(y)}가 목표 범위(${yr}) 안입니다. 같은 투입 온도를 유지하세요.`;
     if(y != null && d === 0 && c1 != null){
       if(c1 < p.c1[0] - 20) hints.push(`1차 크랙 ${mmss(c1)}이 목표보다 빠릅니다. 투입 온도는 두고 메일라드 구간 화력을 낮춰 보세요.`);
       else if(c1 > p.c1[1] + 20) hints.push(`1차 크랙 ${mmss(c1)}이 목표보다 늦습니다. 투입 온도는 두고 메일라드 구간 화력을 올려 보세요.`);
+    }
+    const t = (rows || [last]).filter(b => FLAWS[b.flaw]).pop();
+    if(t){
+      // 탄내(2.4장 스코칭: 투입 온도 낮춤)는 그 뒤로 이미 낮췄으면 다시 낮추지 않고, 옐로우가 늦었으면 올리지 않는다
+      if(t.flaw === "burnt" && (t.charge == null || last.charge >= t.charge)){
+        if(d === 0){ d = -5; why += " 다만 탄내가 난 배치가 있어 5℃ 낮춥니다."; }
+        else if(d > 0){ d = 0; why += " 다만 탄내가 난 배치가 있어 투입 온도는 올리지 않습니다. 건조 구간 화력으로 맞추세요."; }
+      }
+      hints.push("맛 평가 반영 · " + FLAWS[t.flaw].hint);
     }
     if(!ev.tp) hints.push("터닝포인트(시각·눈금)도 기록하면 비교가 정확해집니다.");
     return {base: last.charge, d, next: last.charge + d, why, hints};
@@ -559,8 +666,8 @@ const app = {
     return rows.filter(b => b.charge != null);
   },
   beanSuggest(bean){
-    const rows = this.chargeRows(bean.profileId, bean), sg = this.suggestFrom(rows[rows.length - 1], this.profileOf(bean));
-    return sg ? `<div class="small">다음 투입 온도 제안 <b>${sg.next}℃</b> (직전 ${sg.base}℃${sg.d ? ", " + (sg.d > 0 ? "+" : "") + sg.d + "℃" : ", 유지"})</div>` : "";
+    const rows = this.chargeRows(bean.profileId, bean), sg = this.suggestFrom(rows[rows.length - 1], this.profileOf(bean), rows);
+    return sg ? `<div class="small">다음 투입 온도 제안 <b>${sg.next}℃</b> (직전 ${sg.base}℃${sg.d ? ", " + (sg.d > 0 ? "+" : "") + sg.d + "℃" : ", 유지"})${sg.hints.filter(h => h.startsWith("맛")).map(h => "<br>" + esc(h)).join("")}</div>` : "";
   },
   // 기록이 없을 때 쓰는 첫 배치 시작값: 로스터 기준값 + 생두·환경 보정(지식 베이스의 방향을 5℃ 단위로 옮긴 것), 최대 ±10℃.
   estimateCharge(o){
@@ -589,8 +696,8 @@ const app = {
       + `<br><span class="small">${esc(ROASTER.note)}</span>`;
   },
   showSuggest(){
-    const box = $("r-suggest"), bean = this.beans[$("r-beansel").value] || null, pid = bean ? bean.profileId : $("r-profile").value;
-    const p = PROFILES.find(x => x.id === pid), rows = this.chargeRows(pid, bean), sg = this.suggestFrom(rows[rows.length - 1], p);
+    const box = $("r-suggest"), bean = this.beans[$("r-beansel").value] || null, pid = $("r-profile").value;
+    const p = PROFILES.find(x => x.id === pid), rows = this.chargeRows(pid, bean), sg = this.suggestFrom(rows[rows.length - 1], p, rows);
     const est = sg ? null : this.estimateCharge({profileId: pid, density: bean ? bean.density : null, moisture: bean ? bean.moisture : null,
       crop: bean ? bean.crop : "", cold: $("r-cold").checked, second: $("r-second").checked});
     const ctx = [];
@@ -601,47 +708,59 @@ const app = {
       : this.estimateHtml(est) + "<br>투입 온도·옐로우·1차 크랙을 기록하면 다음 배치부터 기록으로 제안합니다. 같은 생두로 3회 이상 볶아 기준점을 만드세요.")
       + (sg ? sg.hints.map(h => "<br>" + esc(h)).join("") : "") + ctx.map(c => "<br>" + esc(c)).join("");
     const ch = $("r-charge");
-    if(!ch.value || ch.dataset.auto === "1"){ ch.value = sg ? sg.next : est.value; ch.dataset.auto = "1"; }
+    if(!this.s && (!ch.value || ch.dataset.auto === "1")){ ch.value = sg ? sg.next : est.value; ch.dataset.auto = "1"; }
   },
 
   /* ---------- 2. 로스팅 세션 ---------- */
   profile(){ return PROFILES.find(p => p.id === $("r-profile").value); },
   elapsed(){ return this.s ? (Date.now() - this.s.t0) / 1000 : 0; },
-  // 진행 중인 세션을 기록할 때마다 저장 → 화면이 꺼지거나 새로고침돼도 시작 시각·이벤트·온도가 이어진다
-  sSave(){
-    try { if(this.s){ const {res, ...keep} = this.s; localStorage.setItem("roast-session", JSON.stringify(keep)); } else localStorage.removeItem("roast-session"); }
-    catch(e){ this.notify("브라우저 저장소에 세션을 저장하지 못했습니다. 화면을 끄거나 새로고침하지 마세요."); }
+  // 진행 중인 세션을 기록할 때마다 저장 → 화면이 꺼지거나 새로고침돼도 시작 시각·이벤트·온도·생두·메모가 이어진다
+  sSave(){ if(this.s){ const {res, ...keep} = this.s; this.put("roast-session", keep); } else this.drop("roast-session"); },
+  // 입력칸의 현재 값을 세션에 옮긴다. id는 방금 고친 칸(투입 온도는 직접 고쳤을 때만 바꾼다)
+  sSync(id){
+    const s = this.s; if(!s || id === "r-temp") return;
+    s.beanId = $("r-beansel").value || null; s.profile = $("r-profile").value; s.weight = parseFloat($("r-weight").value) || 0;
+    s.cold = $("r-cold").checked; s.second = $("r-second").checked;
+    s.form = {bean: $("r-bean").value, env: $("r-env").value, note: $("r-note").value, out: $("r-out").value};
+    if(id === "r-charge"){ const c = parseFloat($("r-charge").value); s.charge = isNaN(c) ? null : c; if(s.pts[0] && s.pts[0].t === 0 && !isNaN(c)) s.pts[0].T = c; }
+    this.sSave();
+  },
+  evBtns(){
+    const s = this.s;
+    this.EVENTS.forEach(e => { const b = $("ev-"+e.k), v = s && s.ev[e.k]; b.disabled = !s || s.done || !!v; b.classList.toggle("rec", !!v); b.textContent = v ? `✓ ${e.label} ${mmss(v.t)}` : e.label; });
+    $("b-undo").hidden = !s || !Object.keys(s.ev).length;
   },
   sRestore(){
-    let s = null; try { s = JSON.parse(localStorage.getItem("roast-session") || "null"); } catch(e){}
-    if(!s || typeof s.t0 !== "number" || !s.ev || !Array.isArray(s.pts) || !PROFILES.some(p => p.id === s.profile)){ if(s) localStorage.removeItem("roast-session"); return; }
-    this.s = s;
+    const s = this.get("roast-session", null);
+    if(!s || typeof s.t0 !== "number" || !s.ev || !Array.isArray(s.pts) || !PROFILES.some(p => p.id === s.profile)){ if(s) this.drop("roast-session"); return; }
+    this.s = s; const f = s.form || {};
+    if(s.beanId){ $("r-beansel").value = s.beanId; this.selBean(); }
     $("r-profile").value = s.profile; if(s.weight) $("r-weight").value = s.weight;
     if(s.charge != null){ $("r-charge").value = s.charge; $("r-charge").dataset.auto = "0"; }
     $("r-cold").checked = !!s.cold; $("r-second").checked = !!s.second;
-    this.EVENTS.forEach(e => { const b = $("ev-"+e.k), v = s.ev[e.k]; b.disabled = s.done || !!v; b.textContent = e.label + (v ? " " + mmss(v.t) : ""); });
-    this.tab("roast");
+    if(f.bean) $("r-bean").value = f.bean; $("r-env").value = f.env || ""; $("r-note").value = f.note || ""; $("r-out").value = f.out || "";
+    this.evBtns(); this.tab("roast");
     if(s.done){
       $("r-timer").textContent = mmss(s.ev.drop ? s.ev.drop.t : 0); $("r-result").style.display = "block"; $("b-start").disabled = false;
       this.notify("배출까지 기록한 세션을 불러왔습니다. 배출 무게를 입력하고 저장하세요.");
     } else {
-      $("b-start").disabled = true; $("r-result").style.display = "none";
-      clearInterval(this.timerId); this.timerId = setInterval(() => this.tick(), 250); this.tick(); this.wake(true);
+      $("b-start").disabled = true; $("r-result").style.display = "none"; this.sRun();
       this.notify("진행 중이던 로스팅 세션을 이어서 엽니다 (" + mmss(this.elapsed()) + " 경과).");
     }
     this.draw();
   },
+  sRun(){ clearInterval(this.timerId); this.timerId = setInterval(() => this.tick(), 250); this.tick(); this.wake(true); },
   async start(){
-    if(this.s && !this.s.done && !(await this.ask("진행 중인 세션을 버리고 새로 시작할까요?"))) return;
+    if(!(await this.safetyCheck())) return;
+    if(this.s && !(await this.ask(this.s.done ? "배출까지 기록한 배치를 아직 저장하지 않았습니다. 버리고 새로 시작할까요?" : "진행 중인 세션을 버리고 새로 시작할까요?"))) return;
     const temp = parseFloat($("r-temp").value), charge = parseFloat($("r-charge").value);
-    this.s = {t0: Date.now(), pts: [], ev: {}, done: false, weight: parseFloat($("r-weight").value) || 0, profile: $("r-profile").value,
-      charge: isNaN(charge) ? null : charge, cold: $("r-cold").checked, second: $("r-second").checked};
+    if(this.s){ $("r-out").value = ""; $("r-note").value = ""; }
+    this.s = {t0: Date.now(), pts: [], ev: {}, done: false, charge: isNaN(charge) ? null : charge};
     if(this.s.charge != null) this.s.pts.push({t: 0, T: this.s.charge});
     else if(!isNaN(temp)) this.s.pts.push({t: 0, T: temp});
-    this.EVENTS.forEach(e => $("ev-"+e.k).disabled = false);
+    $("r-temp").value = "";
     $("b-start").disabled = true; $("r-result").style.display = "none"; $("r-analysis").innerHTML = "";
-    clearInterval(this.timerId); this.timerId = setInterval(() => this.tick(), 250); this.tick();
-    this.sSave(); this.wake(true);
+    this.sSync(); this.evBtns(); this.sRun();
   },
   tick(){
     if(!this.s || this.s.done) return;
@@ -667,23 +786,33 @@ const app = {
     if(!this.s || this.s.done) return this.notify("먼저 투입(시작) 버튼을 눌러 주세요.");
     const T = parseFloat($("r-temp").value);
     if(isNaN(T)) return this.notify("온도를 입력해 주세요.");
-    this.s.pts.push({t: this.elapsed(), T}); this.sSave(); this.draw();
+    this.s.pts.push({t: this.elapsed(), T}); $("r-temp").value = ""; this.sSave(); this.draw();
   },
-  mark(k){
-    if(!this.s || this.s.done || this.s.ev[k]) return;
+  async mark(k){
+    const s = this.s; if(!s || s.done || s.ev[k]) return;
+    // 확인 창이 떠 있는 동안에도 누른 순간의 시각과 온도를 쓴다
     const T = parseFloat($("r-temp").value), t = this.elapsed();
-    this.s.ev[k] = {t, T: isNaN(T) ? null : T};
-    if(!isNaN(T)) this.s.pts.push({t, T});
-    $("ev-"+k).disabled = true;
-    $("ev-"+k).textContent = this.EVENTS.find(e => e.k === k).label + " " + mmss(t);
+    if(k === "drop" && !s.ev.c1s && !(await this.ask(`1차 크랙을 아직 기록하지 않았습니다. ${mmss(t)}에 배출한 것으로 기록할까요?`, "배출 기록"))) return;
+    if(this.s !== s || s.done || s.ev[k]) return;
+    s.ev[k] = {t, T: isNaN(T) ? null : T};
+    // 온도칸을 비워 옛 온도가 다음 단계에 다시 기록되지 않게 한다
+    if(!isNaN(T)){ s.pts.push({t, T}); $("r-temp").value = ""; }
     if(k === "drop"){
-      this.s.done = true; clearInterval(this.timerId); $("r-timer").textContent = mmss(t);
-      this.EVENTS.forEach(e => $("ev-"+e.k).disabled = true);
+      s.done = true; clearInterval(this.timerId); $("r-timer").textContent = mmss(t);
       $("r-result").style.display = "block"; $("b-start").disabled = false;
-      $("r-alert").innerHTML = '<div class="alert">배출 완료. 4분 이내 실온까지 빠르게 냉각하고, 배출 무게를 입력해 결과를 분석하세요.</div>';
+      $("r-alert").innerHTML = '<div class="alert">배출 완료. 4분 이내 실온까지 빠르게 냉각하고, 배출 무게를 입력해 결과를 분석하세요. 잘못 눌렀다면 「방금 누른 것 취소」로 타이머를 이어 갈 수 있습니다.</div>';
     }
-    this.sSave(); if(k === "drop") this.wake(false);
+    this.sSave(); this.evBtns(); if(k === "drop") this.wake(false);
     this.draw();
+  },
+  // 가장 늦게 찍은 이벤트를 지운다. 배출을 지우면 시작 시각이 남아 있어 타이머가 그대로 이어진다.
+  undoMark(){
+    const s = this.s, e = s && Object.entries(s.ev).sort((a, b) => b[1].t - a[1].t)[0]; if(!e) return;
+    const [k, v] = e; delete s.ev[k]; delete s.res;
+    if(v.T != null) s.pts = s.pts.filter(p => p.t !== v.t);
+    if(s.done){ s.done = false; $("r-result").style.display = "none"; $("r-analysis").innerHTML = ""; $("b-start").disabled = true; this.sRun(); }
+    this.sSave(); this.evBtns(); this.draw();
+    this.notify(`「${this.EVENTS.find(x => x.k === k).label}」 기록을 취소했습니다.`);
   },
   // RoR(℃/분): 인접 기록점 사이 변화율을 30초 이상 간격으로 계산
   ror(){
@@ -737,7 +866,7 @@ const app = {
     } else if(!R.length) add("", "온도 기록이 부족하여 RoR 진단은 생략했습니다.");
     // 감량률
     const outW = parseFloat($("r-out").value);
-    if(outW > 0 && s.weight > 0){
+    if(outW > 0 && s.weight > 0 && outW < s.weight){
       const loss = (1 - outW / s.weight) * 100; res.lossPct = loss;
       const lv = levelOf(loss), r = range(loss, p.loss);
       add(r ? "warn" : "ok", `감량률 ${loss.toFixed(1)}% → ${lv.name} (${lv.use}). 목표 ${p.loss[0]}~${p.loss[1]}%` + (r<0 ? " — 목표보다 약배전" : r>0 ? " — 목표보다 강배전" : ""));
@@ -753,12 +882,24 @@ const app = {
   },
   finish(){
     if(!this.s || !this.s.ev.drop) return;
+    if(parseFloat($("r-out").value) >= this.s.weight && this.s.weight > 0) this.notify("배출 무게가 투입 무게보다 크거나 같습니다. 숫자를 확인해 주세요.");
     const r = this.analyze(); this.s.res = r;
     $("r-analysis").innerHTML = r.html;
   },
+  // 배출 무게 검사: 투입량 이상이면 막고, 감량률이 8~25%를 벗어나면 다시 묻는다
+  async checkOut(w, out){
+    if(!(w > 0) || !(out > 0)) return true;
+    if(out >= w){ this.notify(`배출 무게 ${out}g이 투입 무게 ${w}g보다 크거나 같습니다. 숫자를 확인해 주세요.`); return false; }
+    const loss = (1 - out / w) * 100;
+    return loss >= 8 && loss <= 25 ? true : this.ask(`감량률이 ${loss.toFixed(1)}%입니다. 보통은 11~18% 안팎입니다. 투입 ${w}g, 배출 ${out}g이 맞나요?`, "맞습니다");
+  },
   async saveBatch(){
     if(!this.s || !this.s.ev.drop) return;
-    if(!this.s.res) this.finish();
+    this.sSync();
+    if(!(this.s.weight > 0)) return this.notify("투입량(g)을 입력해 주세요.");
+    if(!(await this.checkOut(this.s.weight, parseFloat($("r-out").value)))) return;
+    if(!$("r-beansel").value && this.activeBeans().length && !(await this.ask("「내 생두」를 고르지 않아 남은 생두가 줄지 않습니다. 그대로 저장할까요?", "그대로 저장"))) return;
+    this.finish();
     const s = this.s, r = s.res, p = PROFILES.find(x => x.id === s.profile);
     const bn = this.beans[$("r-beansel").value] || null;
     if(bn && s.weight > this.remainingG(bn) && !(await this.ask(`투입량 ${s.weight}g이 남은 양 ${this.remainingG(bn)}g보다 많습니다. 그래도 저장할까요?`))) return;
@@ -772,17 +913,22 @@ const app = {
       points: s.pts.map(x => ({t: Math.round(x.t), T: x.T})),
       tasting: ""
     };
-    const all = this.load(); all.unshift(rec); this.store(all);
+    const before = this.load();
+    if(!this.store([rec, ...before])){
+      // 저장에 실패하면 세션을 그대로 두어 다시 저장할 수 있게 한다
+      this.store(before); return this.notify("저장하지 못했습니다. 이 화면은 그대로 남아 있습니다. 휴대폰의 저장 공간을 비운 뒤 「배치 저장」을 다시 눌러 주세요.");
+    }
     const left = bn ? this.remainingG(bn) : null;
     const sg = this.suggestFrom({charge: rec.charge, events: rec.events}, p);
-    this.notify("배치를 저장했습니다." + (bn ? ` ${bn.name} 남은 양 ${left}g` + (left <= 0 ? " — 모두 소비했습니다." : "") : "") + (sg ? ` 다음 투입 온도 제안 ${sg.next}℃.` : ""));
+    this.saved("배치를 저장했습니다." + (bn ? ` ${bn.name} 남은 양 ${left}g` + (left <= 0 ? " — 모두 소비했습니다." : "") : "") + (sg ? ` 다음 투입 온도 제안 ${sg.next}℃.` : ""));
     this.reset(); this.tab(bn ? "beans" : "log");
   },
+  async resetAsk(){ if(!this.s || await this.ask("이 배치 기록을 저장하지 않고 지울까요?", "지우기")) this.reset(); },
   reset(){
     clearInterval(this.timerId); this.s = null; this.sSave(); this.wake(false);
     $("r-timer").textContent = "0:00"; $("r-phase").textContent = "대기 중"; $("r-alert").innerHTML = "";
     $("r-result").style.display = "none"; $("r-analysis").innerHTML = ""; $("b-start").disabled = false;
-    this.EVENTS.forEach(e => { const b = $("ev-"+e.k); b.disabled = true; b.textContent = e.label; });
+    this.evBtns(); ["r-out", "r-note", "r-temp"].forEach(id => { $(id).value = ""; });
     $("r-charge").value = ""; $("r-cold").checked = false; $("r-second").checked = false; this.showSuggest();
     this.draw();
   },
@@ -830,22 +976,20 @@ const app = {
   /* ---------- 내 생두 ---------- */
   beans: {}, openGuide: {}, editing: null, edits: {},
   loadBeans(){
-    try { this.beans = JSON.parse(localStorage.getItem("roast-beans") || "{}"); } catch(e){ this.beans = {}; }
-    try { this.edits = JSON.parse(localStorage.getItem("roast-bean-edits") || "{}"); } catch(e){ this.edits = {}; }
+    this.beans = this.get("roast-beans", {}); this.edits = this.get("roast-bean-edits", {});
   },
-  // 저장 실패(저장공간 부족 등)는 조용히 넘기지 않고 알린다(같은 안내는 10초에 한 번)
-  saveFail(what){ const now = Date.now(); if(now - (this._saveFailAt || 0) < 10000) return; this._saveFailAt = now; this.notify(`${what}을(를) 브라우저 저장소에 저장하지 못했습니다(저장공간 부족 등). 「배치 기록 → JSON 내보내기」로 백업해 두세요.`); },
-  saveEdits(){ try { localStorage.setItem("roast-bean-edits", JSON.stringify(this.edits)); } catch(e){ this.saveFail("생두 수정 내용"); } },
+  saveEdits(){ return this.put("roast-bean-edits", this.edits); },
   applyEdits(b){ const e = this.edits[b.id]; if(e) Object.assign(b, e); return b; },
   // 저장소(bean.json)에서 온 기록을 이 기기에서 지운 경우를 기억한다 ("b:"=배치, "s:"=재고)
-  tomb(){ try { return new Set(JSON.parse(localStorage.getItem("roast-deleted") || "[]")); } catch(e){ return new Set(); } },
-  addTomb(key){ const t = this.tomb(); t.add(key); try { localStorage.setItem("roast-deleted", JSON.stringify([...t])); } catch(e){ this.saveFail("삭제 표시"); } },
-  saveBeans(){ try { localStorage.setItem("roast-beans", JSON.stringify(this.beans)); } catch(e){ this.saveFail("내 생두"); } },
+  tomb(){ return new Set(this.get("roast-deleted", [])); },
+  addTomb(key){ this.put("roast-deleted", [...this.tomb().add(key)]); },
+  saveBeans(){ return this.put("roast-beans", this.beans); },
   validBean(b){ return !!b && typeof b === "object" && typeof b.id === "string" && b.id !== "" && typeof b.name === "string" && PROFILES.some(p => p.id === b.profileId) && Number(b.purchasedG) > 0; },
   importBeans(files){
     [...files].forEach(f => f.text().then(async t => {
       let list;
       try { list = [].concat(JSON.parse(t)); } catch(e){ return this.notify(f.name + ": JSON을 읽을 수 없습니다."); }
+      if(list[0] && list[0].app === "roast-note"){ this.notify("전체 백업 파일입니다. 「배치 기록 → 전체 백업 → 백업 불러오기」에서 불러와 주세요."); return; }
       for(const b of list){
         if(!this.validBean(b)){ this.notify(f.name + ": bean.json 형식이 올바르지 않습니다 (id, name, profileId, purchasedG 필요)."); continue; }
         // 이미 있는 생두는 묻고 바꾼다(정보 수정으로 고친 칸은 바꾼 뒤에도 유지)
@@ -869,7 +1013,7 @@ const app = {
       if(manual) this.notify("저장소에서 불러오지 못했습니다. 위의 파일 선택으로 bean.json을 불러오세요.");
     }
   },
-  toBeanBatch(b){ return {id: b.id, date: b.date, profile: b.profile, profileId: b.profileId, charge: b.charge, cold: b.cold, second: b.second, weightG: b.weight, outG: b.out, loss: b.loss, total: b.total, dev: b.dev, dtr: b.dtr, events: b.events, points: b.points, env: b.env, note: b.note, tasting: b.tasting, manual: b.manual, heat: b.heat, targetLevel: b.targetLevel, targetLoss: b.targetLoss}; },
+  toBeanBatch(b){ return {id: b.id, date: b.date, profile: b.profile, profileId: b.profileId, charge: b.charge, cold: b.cold, second: b.second, weightG: b.weight, outG: b.out, loss: b.loss, total: b.total, dev: b.dev, dtr: b.dtr, events: b.events, points: b.points, env: b.env, note: b.note, tasting: b.tasting, manual: b.manual, heat: b.heat, targetLevel: b.targetLevel, targetLoss: b.targetLoss, scores: b.scores, flaw: b.flaw}; },
   allBatches(bean){
     const tomb = this.tomb(), local = this.load(), lm = new Map(local.map(b => [b.id, b]));
     const m = new Map((bean.batches || []).filter(b => !tomb.has("b:" + b.id) && !(lm.has(b.id) && lm.get(b.id).beanId !== bean.id)).map(b => [b.id, b]));
@@ -897,6 +1041,17 @@ const app = {
     const used = this.allBatches(bean).filter(x => String(x.date) <= String(b.date)).reduce((s, x) => s + (Number(x.weightG) || 0), 0);
     return Math.round(bean.purchasedG + this.greenAdj(bean, day) - used);
   },
+  // 원가: 구입가와 그날까지의 추가 입고가를 무게로 평균한 1g 가격(원). 가격을 모르는 입고는 뺀다.
+  stockPrice(e){ const m = /kg당 ([\d,]+)원/.exec(e.note || ""); return Number(e.price) > 0 ? Number(e.price) : m ? Number(m[1].replace(/,/g, "")) : null; },
+  unitCost(bean, day){
+    const lots = [[bean.purchasedG, bean.pricePerKg], ...this.stockOf(bean).filter(e => e.type === "green_in" && (!day || e.date <= day)).map(e => [e.g, this.stockPrice(e)])].filter(([g, p]) => g > 0 && p > 0);
+    const g = lots.reduce((s, l) => s + l[0], 0); return g ? lots.reduce((s, l) => s + l[0] * l[1], 0) / g / 1000 : null;
+  },
+  batchCost(b){
+    const bean = b.beanId && this.beans[b.beanId], u = bean && this.unitCost(bean, this.dayOf(b.date)); if(!u || !(b.weight > 0)) return null;
+    return {total: Math.round(u * b.weight), per100: b.out > 0 ? Math.round(u * b.weight / b.out * 100) : null};
+  },
+  costText(b){ const c = this.batchCost(b), w = n => n.toLocaleString("ko-KR") + "원"; return c ? `생두값 ${w(c.total)}${c.per100 ? ` · 원두 100g당 ${w(c.per100)}` : ""}` : ""; },
   isConsumed(bean){ return bean.status === "consumed" || this.remainingG(bean) <= 0; },
   profileOf(bean){ return PROFILES.find(p => p.id === bean.profileId); },
   beanLevel(bean){ const p = this.profileOf(bean); return LEVELS.find(l => l.key === bean.targetLevel) || levelOf((p.loss[0] + p.loss[1]) / 2); },
@@ -955,7 +1110,7 @@ const app = {
   /* ---------- 생두 구매: 세 판매처 통합 목록(data/market.json, 1kg 가격) ---------- */
   market: null, cart: [], buyShown: 40,
   async buyOpen(){
-    try { this.cart = JSON.parse(localStorage.getItem("roast-cart") || "[]"); } catch(e){ this.cart = []; }
+    this.cart = this.get("roast-cart", []);
     if(!this.market){
       // 설치 앱은 같은 폴더, 링크 페이지(아티팩트)는 함께 게시한 파일, 둘 다 안 되면 공개 사본에서 읽는다
       // 링크 페이지에서는 「지금 갱신」 결과가 공개 사본에만 올라가므로 그쪽을 먼저 읽는다
@@ -1088,7 +1243,7 @@ const app = {
         <button class="${this.buyMine(i) ? "sec" : "pri"}" onclick="app.buyRegOpen('${i.id}')">${this.buyMine(i) ? "또 구매함" : "구매함 → 내 생두"}</button>
         ${i.soldOut ? "" : inCart ? `<button class="sec" onclick="app.cartAdd('${i.id}', 1)">＋1kg (지금 ${inCart.kg}kg)</button>` : `<button class="sec" onclick="app.cartAdd('${i.id}', 1)">구매 계획에 담기</button>`}</div></div>`;
   },
-  cartSave(){ try { localStorage.setItem("roast-cart", JSON.stringify(this.cart)); } catch(e){ this.saveFail("구매 계획"); } },
+  cartSave(){ this.put("roast-cart", this.cart); },
   cartAdd(id, d){
     const c = this.cart.find(x => x.id === id);
     if(c){ c.kg = Math.max(0, c.kg + d); if(!c.kg) this.cart = this.cart.filter(x => x !== c); } else if(d > 0) this.cart.push({id, kg: d});
@@ -1152,8 +1307,8 @@ const app = {
     if(!(kg > 0)) return this.notify("구입량(kg)을 입력해 주세요.");
     const mine = this.buyMine(i), src = this.market.sources[i.site].name;
     if(mine){
-      const a = this.loadStock(); a.push({id: Date.now(), date: d, beanId: mine.id, type: "green_in", g: Math.round(kg * 1000), note: [`추가 구매 ${src}`, price > 0 ? `kg당 ${price.toLocaleString("ko-KR")}원` : "", note].filter(Boolean).join(" · ")}); this.storeStock(a);
-      this.notify(`${mine.name}에 ${kg}kg 입고를 기록했습니다. 남은 생두 ${this.remainingG(mine).toLocaleString("ko-KR")}g`);
+      const a = this.loadStock(); a.push({id: Date.now(), date: d, beanId: mine.id, type: "green_in", g: Math.round(kg * 1000), price: price > 0 ? price : null, note: [`추가 구매 ${src}`, price > 0 ? `kg당 ${price.toLocaleString("ko-KR")}원` : "", note].filter(Boolean).join(" · ")}); this.storeStock(a);
+      this.saved(`${mine.name}에 ${kg}kg 입고를 기록했습니다. 남은 생두 ${this.remainingG(mine).toLocaleString("ko-KR")}g`);
     } else {
       const info = this.buyRegInfo(i), lv = $("br-level").value, expensive = $("br-exp").checked, p = info.p, r1 = n => Math.round(n * 10) / 10, mid = (p.loss[0] + p.loss[1]) / 2;
       const plan = expensive ? [
@@ -1171,25 +1326,27 @@ const app = {
         density: null, moisture: i.moisture || null, expensive, profileId: info.profileId, sellerRoast: info.sr, targetLevel: lv,
         adjustments: [], batchPlan: plan, notes, batches: []};
       this.saveBeans(); this.openGuide[bid] = true;
-      this.notify("내 생두에 등록했습니다. 「내 생두」 탭에서 가이드를 확인하세요.");
+      this.saved("내 생두에 등록했습니다. 「내 생두」 탭에서 가이드를 확인하세요.");
     }
     this.cart = this.cart.filter(x => x.id !== i.id); this.cartSave(); this.buyReg = null; this.buyRegRender(); this.buyRender(true); this.renderBeans();
   },
   /* ---------- 오늘 로스팅: 연속 배치 한 페이지 가이드 + 탭 한 번 진행 ---------- */
   day: null, run: null, runTimer: null, wakeLock: null, ac: null,
   dayLoad(){
-    try { this.day = JSON.parse(localStorage.getItem("roast-day") || "null"); } catch(e){ this.day = null; }
-    if(!this.day) this.day = {rows: [], cold: false, w: 290};
-    try { this.run = JSON.parse(localStorage.getItem("roast-run") || "null"); } catch(e){ this.run = null; }
-    try { this.heatNames = JSON.parse(localStorage.getItem("roast-heat-names") || "{}"); } catch(e){ this.heatNames = {}; }
+    this.day = this.get("roast-day", null) || {rows: [], cold: false, w: 290};
+    this.run = this.get("roast-run", null);
+    // 생두를 지운 뒤 남은 진행 기록은 열 수 없으므로 닫는다
+    if(this.run && !this.run.finished && this.run.q.some(x => !this.beans[x.beanId])) this.run = null;
+    this.heatNames = this.get("roast-heat-names", {});
   },
-  daySave(){ try { localStorage.setItem("roast-day", JSON.stringify(this.day)); } catch(e){ this.saveFail("연속 로스팅 계획"); } },
-  runSave(){ try { if(this.run) localStorage.setItem("roast-run", JSON.stringify(this.run)); else localStorage.removeItem("roast-run"); } catch(e){ this.saveFail("진행 중인 연속 로스팅"); } },
+  daySave(){ this.put("roast-day", this.day); },
+  runSave(){ if(this.run) this.put("roast-run", this.run); else this.drop("roast-run"); },
   activeBeans(){ return Object.values(this.beans).filter(b => !this.isConsumed(b)); },
   dayAddRow(beanId, quiet){
     const act = this.activeBeans(); if(!act.length) return this.notify("「내 생두」에서 생두를 먼저 등록해 주세요.");
-    const used = new Set(this.day.rows.map(r => r.beanId)), b = this.beans[beanId] || act.find(x => !used.has(x.id)) || act[0], w = this.day.w || 290;
-    this.day.rows.push({beanId: b.id, n: Math.max(1, Math.min(8, Math.floor(this.remainingG(b) / w))), w});
+    const used = new Set(this.day.rows.map(r => r.beanId)), b = this.beans[beanId] || act.find(x => !used.has(x.id)) || act[0], rem = this.remainingG(b), w = Math.min(this.day.w || 290, rem) || rem;
+    // 처음 볶는 생두는 한 배치로 시작해 결과를 본 뒤 늘린다
+    this.day.rows.push({beanId: b.id, n: this.allBatches(b).length ? Math.max(1, Math.min(8, Math.floor(rem / w))) : 1, w});
     this.daySave(); if(!quiet) this.dayRender();
   },
   daySet(i, key, val){
@@ -1219,7 +1376,7 @@ const app = {
     const hp = {...(b.heatPlan || {})}; if(val) hp[key] = val; else delete hp[key];
     b.heatPlan = hp; this.edits[id] = {...(this.edits[id] || {}), heatPlan: hp}; this.saveEdits(); this.saveBeans(); this.dayRender();
   },
-  setHeatName(lv, val){ this.heatNames[lv] = val.trim(); try { localStorage.setItem("roast-heat-names", JSON.stringify(this.heatNames)); } catch(e){ this.saveFail("버너 위치 이름"); } this.dayRender(); },
+  setHeatName(lv, val){ this.heatNames[lv] = val.trim(); this.put("roast-heat-names", this.heatNames); this.dayRender(); },
   // 배치 순서. 고가 생두처럼 bean.batchPlan이 있으면 남은 계획 단계의 투입량·목표 감량을 쓴다(지식 베이스 4.1).
   // 배치마다 목표 배전도(level)와 목표 감량(loss)을 정한다.
   // 행의 목표: 비우면 생두의 목표 배전도, "compare"면 추천 구간의 배전도를 배치마다 나눠 볶는다(지식 베이스 7.2 배전도 비교).
@@ -1249,8 +1406,8 @@ const app = {
   },
   // 생두별 시작 투입 온도: 기록이 있으면 직전 배치에서 제안, 없으면 추정치(지식 베이스에 없는 값). 연속 배치는 드럼 축열로 −5℃(지식 베이스 3.3의 방향).
   dayBase(b, cold){
-    const rows = this.chargeRows(b.profileId, b), last = rows[rows.length - 1], sg = this.suggestFrom(last, this.profileOf(b));
-    if(sg) return {v: sg.next, second: !!last.second, why: `이 생두 직전 기록 ${sg.base}℃ 기준`};
+    const rows = this.chargeRows(b.profileId, b), last = rows[rows.length - 1], sg = this.suggestFrom(last, this.profileOf(b), rows);
+    if(sg) return {v: sg.next, second: !!last.second, why: `이 생두 직전 기록 ${sg.base}℃ 기준${sg.hints.filter(h => h.startsWith("맛")).map(h => " · " + h).join("")}`};
     const e = this.estimateCharge({profileId: b.profileId, density: b.density, moisture: b.moisture, crop: b.crop, cold});
     return {v: e.value, second: false, why: "기록 없음 · 지식 베이스에 없는 추정치, 옐로우 시각으로 보정"};
   },
@@ -1262,7 +1419,7 @@ const app = {
     if(!this.day || !$("day-rows")) return;
     this.day.rows = this.day.rows.filter(r => this.beans[r.beanId]);
     if(!this.day.rows.length && this.activeBeans().length) this.dayAddRow(null, true);
-    $("day-cold").checked = !!this.day.cold;
+    $("day-cold").checked = !!this.day.cold; $("day-gest").checked = this.gesture;
     const act = this.activeBeans();
     $("day-rows").innerHTML = this.day.rows.length ? this.day.rows.map((r, i) => `<div class="grid" style="margin-bottom:8px;align-items:end">
       <div style="grid-column:1/-1"><label>생두</label><select onchange="app.daySet(${i}, 'beanId', this.value)">${act.map(b => `<option value="${esc(b.id)}" ${b.id === r.beanId ? "selected" : ""}>${esc(b.name)} · 남은 ${this.remainingG(b).toLocaleString("ko-KR")}g</option>`).join("")}</select></div>
@@ -1319,7 +1476,7 @@ const app = {
       <li>배출 후 4분 이내 냉각 (채반+선풍기) · 진행 화면에 냉각 타이머가 나옵니다</li><li>투입 온도 시작값은 지식 베이스에 없는 추정치입니다. 옐로우 시각으로 보정합니다.</li>
       <li>버너 화력은 상대 단계(강·중강·중·중약·약)입니다. 아래 「내 버너 눈금」에 실제 다이얼 위치를 적어 두면 함께 표시합니다.</li></ul>
       <button class="pri noprint" style="width:100%;font-size:18px;padding:14px" onclick="app.runStart()">▶ 연속 로스팅 시작</button>
-      <p class="small">진행 화면에서는 큰 버튼 하나만 누릅니다: 투입 → 옐로우 → 1차 크랙 → 배출 (배치당 4번). 배출 무게는 끝나고 한꺼번에 입력합니다. 화면은 켜진 채로 유지되고, 화력을 낮출 때·배출 구간에서 소리와 진동으로 알립니다.</p></div>${blocks}`;
+      <p class="small">진행 화면에서는 큰 버튼 하나만 누릅니다: 투입 → 옐로우 → 1차 크랙 → 배출 (배치당 4번). 배출 무게는 끝나고 한꺼번에 입력합니다. 제스처 모드를 켜면 버튼 대신 화면을 밀어서 기록합니다. 화면은 켜진 채로 유지되고, 화력을 낮출 때·배출 구간에서 소리와 진동으로 알립니다.</p></div>${blocks}`;
   },
   // 결과 카드: 끝난 배치의 배출 무게를 한꺼번에 입력
   dayResultHtml(){
@@ -1337,14 +1494,15 @@ const app = {
     const t = b.targetLoss, cmp = !t ? "" : b.loss < t[0] ? ' <span class="warn">목표보다 약</span>' : b.loss > t[1] ? ' <span class="warn">목표보다 강</span>' : ' <span class="ok">목표 ✓</span>';
     return `${b.loss.toFixed(1)}%<br>${levelOf(b.loss).name}${cmp}`;
   },
-  daySetOut(id, el){
-    const b = this.findBatch(id), out = parseFloat(el.value); if(!b) return;
-    if(out >= b.weight) { el.value = ""; return this.notify("배출 무게가 투입 무게보다 크거나 같습니다."); }
+  async daySetOut(id, el){
+    const out = parseFloat(el.value), b0 = this.findBatch(id); if(!b0) return;
+    if(!(await this.checkOut(b0.weight, out))){ el.value = b0.out ?? ""; return; }
+    const b = this.findBatch(id); if(!b) return;
     b.out = out > 0 ? out : null; b.loss = b.out ? (1 - b.out / b.weight) * 100 : null;
-    delete b.fromRepo; this.upsertBatch(b); $("dl-" + id).innerHTML = this.lossText(b); this.renderBeans();
+    delete b.fromRepo; this.upsertBatch(b); const c = $("dl-" + id); if(c) c.innerHTML = this.lossText(b); this.renderBeans();
   },
-  runStart(){
-    const q = this.dayQueue(); if(!q.length) return;
+  async runStart(){
+    const q = this.dayQueue(); if(!q.length || !(await this.safetyCheck())) return;
     const go = () => {
       this.run = {q, i: 0, cold: !!this.day.cold, t0: null, ev: {}, alerted: {}, done: [], prev: null, finished: false, lastMsg: ""};
       this.run.charge = this.runChargeFor(0, null); this.runSave(); this.runOpen();
@@ -1354,7 +1512,7 @@ const app = {
   },
   runChargeFor(i, lastRec){
     const it = this.run.q[i], b = this.beans[it.beanId];
-    if(lastRec && lastRec.beanId === it.beanId){ const sg = this.suggestFrom(lastRec, this.profileOf(b)); return {v: sg.next, why: sg.why}; }
+    if(lastRec && lastRec.beanId === it.beanId){ const sg = this.suggestFrom(lastRec, this.profileOf(b), this.chargeRows(b.profileId, b)); return {v: sg.next, why: sg.why}; }
     return this.chargeFor(this.dayBase(b, this.run.cold), i > 0);
   },
   runOpen(){
@@ -1366,7 +1524,7 @@ const app = {
   runClear(){ this.run = null; this.runSave(); this.dayRender(); },
   async wake(on){
     // 한 번 로스팅 세션이나 연속 로스팅 중 하나라도 진행 중이면 화면 켜짐을 풀지 않는다
-    if(!on && ((this.s && !this.s.done) || !$("run").hidden)) return;
+    if(!on && ((this.s && !this.s.done) || !$("run").hidden || this.bt)) return;
     try { if(on && "wakeLock" in navigator){ if(!this.wakeLock) this.wakeLock = await navigator.wakeLock.request("screen"); this.wakeLock.addEventListener("release", () => { this.wakeLock = null; }); }
       else if(!on && this.wakeLock){ await this.wakeLock.release(); this.wakeLock = null; } } catch(e){}
   },
@@ -1378,18 +1536,33 @@ const app = {
     try { if(navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch(e){}
   },
   runAlertOnce(key, n){ if(this.run.alerted[key]) return; this.run.alerted[key] = 1; this.runSave(); this.beep(n || 2); },
-  runAdj(d){ this.run.charge = {v: this.run.charge.v + d, why: "직접 조정"}; this.runSave(); this.runTick(); },
+  runAdj(d){ if(!this.run || this.run.t0 || this.run.finished) return; this.run.charge = {v: this.run.charge.v + d, why: "직접 조정"}; this.runSave(); this.runTick(); },
+  // 큰 버튼. 제스처 모드에서는 손가락으로 누른 것은 무시한다(키보드·화면 낭독기의 누르기는 detail이 0이라 그대로 받는다)
+  runBig(e){ if(this.gesture && e.detail !== 0) return this.notify("제스처 모드입니다. 화면을 오른쪽으로 밀면 기록합니다."); this.runTap(); },
+  // 기록했거나 확인을 물었으면 true, 연달아 눌러 무시했으면 false
   runTap(){
-    const r = this.run; if(!r) return;
-    this.audio();
-    if(r.finished){ this.runClose(); return; }
+    const r = this.run, now = Date.now(); if(!r || !$("dlg").hidden) return false;
+    if(now - (this.runLast || 0) < 1500) return false;
+    this.runLast = now; this.audio();
+    if(r.finished){ this.runClose(); return true; }
+    const el = $("run-temp"), T = parseFloat(el.value);
     if(!r.t0){
       const plan = this.heatPlan(this.beans[r.q[r.i].beanId]);
-      r.t0 = Date.now(); r.ev = {}; r.alerted = {}; r.dropAt = null; r.heat = plan.dry; r.hlog = [{t: 0, lv: plan.dry, k: "start"}];
-      this.runSave(); return this.runTick();
+      r.t0 = now; r.ev = {}; r.alerted = {}; r.dropAt = null; r.heat = plan.dry; r.hlog = [{t: 0, lv: plan.dry, k: "start"}]; r.pts = [{t: 0, T: r.charge.v}]; el.value = "";
+      this.runSave(); this.runTick(); return true;
     }
-    const k = !r.ev.yellow ? "yellow" : !r.ev.c1s ? "c1s" : "drop", t = Math.round((Date.now() - r.t0) / 1000);
-    r.ev[k] = {t, T: null};
+    const k = !r.ev.yellow ? "yellow" : !r.ev.c1s ? "c1s" : "drop", t = Math.round((now - r.t0) / 1000), t0 = r.t0;
+    const go = () => { el.value = ""; this.runMark(k, t, isNaN(T) ? null : T); };
+    // 나올 수 없을 만큼 이른 시각이면 잘못 누른 것인지 묻는다. 시각은 누른 순간의 값을 쓴다.
+    const early = k === "yellow" ? t < 120 : k === "c1s" ? t - r.ev.yellow.t < 60 : t - r.ev.c1s.t < 15;
+    if(early){
+      const nm = {yellow: "옐로우", c1s: "1차 크랙", drop: "배출"}[k];
+      this.ask(`아직 ${mmss(t)}입니다. 지금을 「${nm}」로 기록할까요?`, `${nm} 기록`).then(ok => { if(ok && this.run === r && r.t0 === t0 && !r.ev[k]){ this.runLast = Date.now(); go(); } });
+    } else go();
+    return true;
+  },
+  runMark(k, t, T){
+    const r = this.run; r.ev[k] = {t, T}; if(T != null) (r.pts = r.pts || []).push({t, T});
     // 단계가 바뀌면 계획한 화력으로 안내를 넘긴다(사용자가 직접 바꾼 값과 구분해 기록)
     const bean = this.beans[r.q[r.i].beanId], plan = this.heatPlan(bean);
     if(k === "yellow") this.runHeatSet(plan.mai, t, "yellow");
@@ -1397,6 +1570,54 @@ const app = {
     if(k === "c1s" && (bean.heatPlan || {}).dev) this.runHeatSet(plan.dev, t, "c1s");
     if(k === "drop") this.runSaveBatch();
     this.runSave(); this.runTick();
+  },
+  runTemp(){
+    const r = this.run, T = parseFloat($("run-temp").value); if(!r || !r.t0) return this.notify("투입을 누른 뒤에 기록할 수 있습니다.");
+    if(isNaN(T)) return this.notify("온도를 입력해 주세요.");
+    (r.pts = r.pts || []).push({t: Math.round((Date.now() - r.t0) / 1000), T}); $("run-temp").value = ""; this.runSave(); this.notify(`${T}℃를 기록했습니다.`);
+  },
+  /* ---------- 제스처 모드: 진행 화면 어디서나 밀어서 조작 ---------- */
+  gesture: false,
+  gestSet(on){ this.gesture = !!on; this.put("roast-gesture", this.gesture); this.gestShow(); if(!$("run").hidden) this.runTick(); },
+  gestShow(){ $("run").classList.toggle("gest", this.gesture); $("run-gbtn").textContent = this.gesture ? "제스처 끄기" : "제스처 켜기"; $("day-gest").checked = this.gesture; },
+  gestText(d){
+    const r = this.run; if(!r) return "";
+    if(d === "right") return r.finished ? "결과 입력" : !r.t0 ? "투입" : !r.ev.yellow ? "옐로우" : !r.ev.c1s ? "1차 크랙" : "배출";
+    if(d === "left") return "방금 것 취소";
+    if(r.finished) return "";
+    if(!r.t0) return `투입 온도 ${r.charge.v + (d === "up" ? 5 : -5)}℃`;
+    const lv = this.heatStep(r.heat, d === "up" ? 1 : -1); return lv === r.heat ? `화력 ${lv} (끝 단계)` : `화력 ${this.heatTxt(lv)}`;
+  },
+  gestDo(d){
+    const txt = this.gestText(d); if(!txt) return; this.audio();
+    if(d === "right"){ if(!this.runTap()) return; }
+    else if(d === "left") this.runUndo();
+    else if(this.run.t0) this.runHeat(d === "up" ? 1 : -1);
+    else this.runAdj(d === "up" ? 5 : -5);
+    try { if(navigator.vibrate) navigator.vibrate(d === "right" ? 120 : [50, 60, 50]); } catch(e){}
+    if($("dlg").hidden && !$("run").hidden){ const g = $("run-gest"); g.textContent = txt; g.className = "go"; g.hidden = false; clearTimeout(this.gestT); this.gestT = setTimeout(() => { g.hidden = true; }, 700); }
+  },
+  gestInit(){
+    this.gesture = !!this.get("roast-gesture", false); this.gestShow();
+    const el = $("run"), box = $("run-gest"); let g = null, swiped = 0;
+    // 화면 너비의 20%(최소 70px) 이상, 한 방향으로 뚜렷하게 밀었을 때만 인정한다
+    const dir = e => { const dx = e.clientX - g.x, dy = e.clientY - g.y, ax = Math.abs(dx), ay = Math.abs(dy);
+      if(Math.max(ax, ay) < Math.max(70, Math.min(innerWidth, 700) * 0.2)) return ""; return ax > ay * 1.5 ? (dx > 0 ? "right" : "left") : ay > ax * 1.5 ? (dy < 0 ? "up" : "down") : ""; };
+    const cancel = () => { if(g){ g = null; box.hidden = true; } };
+    el.addEventListener("pointerdown", e => {
+      if(!this.gesture || !$("dlg").hidden) return;
+      if(!e.isPrimary) return cancel(); // 두 손가락은 무시
+      if(e.button || e.target.closest("button.sec")) return;
+      clearTimeout(this.gestT); box.hidden = true; g = {id: e.pointerId, x: e.clientX, y: e.clientY};
+    });
+    window.addEventListener("pointermove", e => {
+      if(!g || e.pointerId !== g.id) return;
+      const d = dir(e), t = d && this.gestText(d); box.hidden = !t; if(t){ box.className = ""; box.textContent = "놓으면 " + t; }
+    });
+    window.addEventListener("pointerup", e => { if(!g || e.pointerId !== g.id) return; const d = dir(e); cancel(); if(d){ swiped = Date.now(); this.gestDo(d); } });
+    window.addEventListener("pointercancel", cancel);
+    // 민 뒤에 따라오는 클릭은 버린다
+    el.addEventListener("click", e => { if(Date.now() - swiped < 400){ e.stopPropagation(); e.preventDefault(); } }, true);
   },
   runHeatSet(lv, t, k){
     const r = this.run; if(lv === r.heat) return;
@@ -1417,21 +1638,22 @@ const app = {
     const rec = {id: this.lastId, date: new Date().toISOString(), profile: p.name, profileId: p.id, beanId: b.id, charge: r.charge.v, cold: r.cold, second: r.i > 0,
       bean: b.name, env: r.cold ? "겨울·바람" : "", weight: it.w, out: null, loss: null,
       note: `연속 로스팅 ${r.i + 1}/${r.q.length}${it.level ? " · 목표 " + this.lvName(it.level) : ""}${it.label ? " · " + it.label : ""} · 화력 ${(r.hlog || []).map(x => (x.t ? mmss(x.t) + " " : "") + x.lv + (x.k === "manual" ? "(직접)" : "")).join(" → ")}`,
-      heat: r.hlog || [], targetLevel: it.level || null, targetLoss: it.loss || null, total, dev, dtr: dev != null ? dev / total * 100 : null, events: JSON.parse(JSON.stringify(ev)), points: [], tasting: ""};
+      heat: r.hlog || [], targetLevel: it.level || null, targetLoss: it.loss || null, total, dev, dtr: dev != null ? dev / total * 100 : null, events: JSON.parse(JSON.stringify(ev)), points: (r.pts || []).length > 1 ? r.pts : [], tasting: ""};
     this.upsertBatch(rec);
-    r.done.push(rec.id); r.prev = {t0: r.t0, ev: JSON.parse(JSON.stringify(ev)), charge: r.charge, alerted: r.alerted, lastMsg: r.lastMsg, heat: r.heat, hlog: r.hlog};
+    r.done.push(rec.id); r.prev = {t0: r.t0, ev: JSON.parse(JSON.stringify(ev)), charge: r.charge, alerted: r.alerted, lastMsg: r.lastMsg, heat: r.heat, hlog: r.hlog, pts: r.pts};
     r.lastMsg = `#${r.i + 1} 완료 · ${mmss(total)}${dev != null ? ` · 디벨롭 ${mmss(dev)} (DTR ${(dev / total * 100).toFixed(1)}%)` : ""}`;
     r.i++; r.t0 = null; r.ev = {}; r.alerted = {}; r.dropAt = Date.now(); r.heatMsg = null;
     if(r.i >= r.q.length) r.finished = true; else r.charge = this.runChargeFor(r.i, rec);
   },
-  runUndo(){
+  async runUndo(){
     const r = this.run; if(!r) return;
     const undoHeat = k => { r.hlog = (r.hlog || []).filter(x => x.k !== k); r.heat = r.hlog.length ? r.hlog[r.hlog.length - 1].lv : r.heat; r.heatMsg = null; };
-    if(r.t0){ const k = ["drop", "c1s", "yellow"].find(x => r.ev[x]); if(k){ delete r.ev[k]; undoHeat(k); if(k === "c1s") delete r.alerted.devmin; } else r.t0 = null; }
+    if(r.t0){ const k = ["drop", "c1s", "yellow"].find(x => r.ev[x]); if(k){ const ev0 = r.ev[k]; delete r.ev[k]; undoHeat(k); if(ev0.T != null) r.pts = (r.pts || []).filter(p => p.t !== ev0.t); if(k === "c1s"){ delete r.alerted.devmin; delete r.alerted.devmax; } }
+      else { const t0 = r.t0; if(Date.now() - t0 > 10000 && !(await this.ask("투입 기록을 취소하고 타이머를 0:00으로 되돌릴까요?", "되돌리기"))) return; if(r.t0 !== t0 || r.ev.yellow) return; r.t0 = null; } }
     else if(r.prev && r.done.length){
       const id = r.done.pop(); this.store(this.load().filter(b => b.id !== id));
       r.i--; r.t0 = r.prev.t0; r.ev = r.prev.ev; delete r.ev.drop; r.charge = r.prev.charge; r.alerted = r.prev.alerted; r.lastMsg = r.prev.lastMsg;
-      r.heat = r.prev.heat; r.hlog = r.prev.hlog; r.dropAt = null; r.finished = false; r.prev = null;
+      r.heat = r.prev.heat; r.hlog = r.prev.hlog; r.pts = r.prev.pts; r.dropAt = null; r.finished = false; r.prev = null;
     } else return this.notify("되돌릴 것이 없습니다.");
     this.runSave(); this.runTick(); this.notify("방금 누른 것을 취소했습니다.");
   },
@@ -1449,9 +1671,12 @@ const app = {
     const put = (id, html) => { const el = $(id); if(el._h !== html){ el.innerHTML = html; el._h = html; } };
     const rng = a => `${mmss(a[0])}~${mmss(a[1])}`, now = Date.now();
     let alert = "";
+    document.querySelectorAll(".gest-v").forEach(x => { const v = r.t0 ? "화력" : "투입 온도"; if(x.textContent !== v) x.textContent = v; });
+    $("run-temp-row").hidden = !r.t0;
+    const arrow = this.gesture ? "→ 밀어서 " : "";
     if(r.finished){
       put("run-info", `연속 로스팅 ${r.done.length}배치 완료`); put("run-timer", "끝"); put("run-target", esc(r.lastMsg)); put("run-heat", this.runCoolHtml()); put("run-charge", "");
-      put("run-alert", ""); $("run-alert").hidden = true; put("run-big", "결과 입력<small>배출 무게를 한꺼번에 입력합니다</small>"); return;
+      put("run-alert", ""); $("run-alert").hidden = true; put("run-big", arrow + "결과 입력<small>배출 무게를 한꺼번에 입력합니다</small>"); return;
     }
     const it = r.q[r.i], b = this.beans[it.beanId], p = this.profileOf(b), plan = this.heatPlan(b);
     put("run-info", `배치 ${r.i + 1}/${r.q.length} · ${esc(b.name)} · ${it.w}g`);
@@ -1462,7 +1687,7 @@ const app = {
       put("run-heat", this.runCoolHtml() + `<div>시작 화력 <b>${esc(this.heatTxt(plan.dry))}</b>${r.i > 0 ? '<br><span class="small">연속 배치: 첫 배치보다 약간 낮게 · 채프 제거</span>' : ""}</div>`);
       put("run-charge", `<button class="sec" onclick="app.runAdj(-5)">−5℃</button> <button class="sec" onclick="app.runAdj(5)">+5℃</button>`);
       put("run-alert", ""); $("run-alert").hidden = true;
-      put("run-big", `투입<small>${r.charge.v}℃에서 생두를 넣고 바로 누르기</small>`); return;
+      put("run-big", `${arrow}투입<small>${r.charge.v}℃에서 생두를 넣고 바로 ${this.gesture ? "밀기" : "누르기"}</small>`); return;
     }
     const t = (now - r.t0) / 1000, ev = r.ev; let target, label, hint;
     put("run-timer", mmss(t)); put("run-charge", `투입 ${r.charge.v}℃`);
@@ -1487,9 +1712,9 @@ const app = {
     if(t > 900) alert = "총 15분 초과 · 향이 납작해질 수 있습니다";
     if(!alert && r.heatMsg && now < r.heatMsg.until) alert = esc(r.heatMsg.txt);
     put("run-target", target);
-    put("run-heat", `<button class="sec" onclick="app.runHeat(-1)">▼</button>화력 <b>${esc(this.heatTxt(r.heat))}</b><button class="sec" onclick="app.runHeat(1)">▲</button>`);
+    put("run-heat", `<button class="sec tapctl" aria-label="화력 내리기" onclick="app.runHeat(-1)">▼</button>화력 <b>${esc(this.heatTxt(r.heat))}</b><button class="sec tapctl" aria-label="화력 올리기" onclick="app.runHeat(1)">▲</button>`);
     put("run-alert", alert); $("run-alert").hidden = !alert;
-    put("run-big", `${label}<small>${hint}</small>`);
+    put("run-big", `${arrow}${label}<small>${this.gesture ? hint.replace("누르기", "밀기") : hint}</small>`);
   },
   // 배출 후 냉각 타이머(지식 베이스 3.2: 4분 이내 실온)
   runCoolHtml(){
@@ -1710,7 +1935,8 @@ const app = {
     const name = v("nb-name"), kg = parseFloat(v("nb-kg"));
     if(!name) return this.notify("생두 이름을 입력해 주세요.");
     if(!(kg > 0)) return this.notify("구입량(kg)을 입력해 주세요.");
-    const process = v("nb-process"), kind = v("nb-kind"), expensive = $("nb-expensive").checked;
+    // 특수 분류를 비워 두었어도 이름·품종에 게이샤·예멘 등이 있으면 그 프로파일을 쓴다
+    const process = v("nb-process"), kind = v("nb-kind") || kindOf(name + " " + v("nb-variety")), expensive = $("nb-expensive").checked;
     const profileId = this.pick(kind, v("nb-purpose"), process === "기타" ? "무산소" : process);
     const p = PROFILES.find(x => x.id === profileId), r1 = n => Math.round(n * 10) / 10, mid = (p.loss[0] + p.loss[1]) / 2;
     const plan = expensive ? [
@@ -1736,7 +1962,7 @@ const app = {
     this.ocrTexts = [[], []]; $("ocr-reset").hidden = true; $("ocr-raw").hidden = true;
     $("nb-sr-from").value = ""; $("nb-sr-to").value = ""; $("nb-level").value = ""; this.nbLevelHint();
     $("nb-expensive").checked = false; $("nb-box").open = false;
-    this.notify("등록했습니다. 아래에서 가이드를 확인하세요.");
+    this.saved("등록했습니다. 아래에서 가이드를 확인하세요.");
   },
   delBean(id){
     this.ask("이 생두를 목록에서 삭제할까요? 저장된 배치 기록은 「배치 기록」 탭에 남습니다.").then(ok => { if(ok){ delete this.beans[id]; this.saveBeans(); this.renderBeans(); } });
@@ -1806,6 +2032,7 @@ const app = {
         <div style="height:8px;background:var(--line);border-radius:4px;margin:8px 0"><div style="height:8px;width:${pct}%;background:var(--accent);border-radius:4px"></div></div>
         <div class="small">남은 생두 ${rem.toLocaleString("ko-KR")}g / ${cap.toLocaleString("ko-KR")}g (${pct}%) · 원두 재고 ${rg.left.toLocaleString("ko-KR")}g</div>
         ${done ? "" : this.beanSuggest(b)}
+        ${!done && kindOf(b.name + " " + (b.variety || "")) === "gesha" && !["gesha", "anaerobic", "natural"].includes(b.profileId) ? `<div class="small warn">이름은 게이샤인데 프로파일이 「${esc(this.profileOf(b).name)}」입니다. 「정보 수정」에서 바꿀 수 있습니다.</div>` : ""}
         <div class="row" style="margin-top:8px">
           <button class="sec" onclick="app.toggleGuide(this.closest('.card').dataset.id)">가이드 ${open ? "접기" : "보기"}</button>
           ${done ? "" : `<button class="pri" onclick="app.roastBean(this.closest('.card').dataset.id)">이 생두로 로스팅</button><button class="sec" onclick="app.markConsumed(this.closest('.card').dataset.id)">소비 완료 처리</button>`}
@@ -1825,8 +2052,8 @@ const app = {
   },
 
   /* ---------- 재고 기록 (수동 입력) ---------- */
-  loadStock(){ try { return JSON.parse(localStorage.getItem("roast-stock") || "[]"); } catch(e){ return []; } },
-  storeStock(a){ try { localStorage.setItem("roast-stock", JSON.stringify(a)); } catch(e){ this.notify("브라우저 저장소를 사용할 수 없습니다. JSON 내보내기를 이용해 주세요."); } },
+  loadStock(){ return this.get("roast-stock", []); },
+  storeStock(a){ return this.put("roast-stock", a); },
   today(){ const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); },
   fillBeanSelects(){
     const list = Object.values(this.beans).sort((a, b) => this.isConsumed(a) - this.isConsumed(b));
@@ -1835,6 +2062,7 @@ const app = {
   },
   stockHint(){
     $("st-g-label").textContent = {green_set: "실측한 남은 생두 (g)", green_in: "추가 입고량 (g)", green_out: "차감량 (g)", roasted_use: "사용한 원두 (g)"}[$("st-type").value];
+    $("st-price-wrap").hidden = $("st-type").value !== "green_in";
   },
   addStock(){
     const bean = this.beans[$("st-bean").value]; if(!bean) return this.notify("생두를 선택해 주세요. 목록이 비어 있으면 「내 생두」에서 먼저 등록하세요.");
@@ -1847,11 +2075,11 @@ const app = {
       if(diff === 0) return this.notify("계산된 남은 양과 같아서 기록할 내용이 없습니다.");
       e = {type: "green_adj", g: diff, note: (note ? note + " · " : "") + `실측 ${g}g로 맞춤`};
     } else if(type === "green_out") e = {type: "green_adj", g: -Math.abs(g), note};
-    else if(type === "green_in") e = {type: "green_in", g: Math.abs(g), note};
+    else if(type === "green_in") e = {type: "green_in", g: Math.abs(g), note, price: parseFloat($("st-price").value) > 0 ? parseFloat($("st-price").value) : null};
     else e = {type: "roasted_use", g: Math.abs(g), note};
     const a = this.loadStock(); a.push({id: Date.now(), date: $("st-date").value || this.today(), beanId: bean.id, ...e}); this.storeStock(a);
-    $("st-g").value = ""; $("st-note").value = "";
-    this.renderLog(); this.renderBeans(); this.notify(`기록했습니다. ${bean.name} 남은 생두 ${this.remainingG(bean).toLocaleString("ko-KR")}g`);
+    $("st-g").value = ""; $("st-note").value = ""; $("st-price").value = "";
+    this.renderLog(); this.renderBeans(); this.saved(`기록했습니다. ${bean.name} 남은 생두 ${this.remainingG(bean).toLocaleString("ko-KR")}g`);
   },
   async delStock(id){
     if(!(await this.ask("이 재고 기록을 삭제할까요?"))) return;
@@ -1860,7 +2088,7 @@ const app = {
   async addManualRoast(){
     const bean = this.beans[$("mr-bean").value] || null, w = parseFloat($("mr-weight").value), out = parseFloat($("mr-out").value);
     if(!(w > 0) || !(out > 0)) return this.notify("투입한 생두와 배출한 원두의 무게(g)를 입력해 주세요.");
-    if(out >= w) return this.notify("배출 무게가 투입 무게보다 크거나 같습니다. 숫자를 확인해 주세요.");
+    if(!(await this.checkOut(w, out))) return;
     if(bean && w > this.remainingG(bean) && !(await this.ask(`투입량 ${w}g이 남은 생두 ${this.remainingG(bean)}g보다 많습니다. 그래도 기록할까요?`))) return;
     const day = $("mr-date").value || this.today();
     const rec = {id: Date.now(), date: new Date(day + "T12:00:00").toISOString(), profile: bean ? this.profileOf(bean).name : "수동 기록", profileId: bean ? bean.profileId : null,
@@ -1869,7 +2097,7 @@ const app = {
     const all = this.load(); all.push(rec); all.sort((a, b) => String(b.date).localeCompare(String(a.date))); this.store(all);
     $("mr-out").value = ""; $("mr-note").value = "";
     this.renderLog(); this.renderBeans();
-    this.notify(`기록했습니다. 감량률 ${rec.loss.toFixed(1)}%` + (bean ? ` · ${bean.name} 남은 생두 ${this.remainingG(bean).toLocaleString("ko-KR")}g` : ""));
+    this.saved(`기록했습니다. 감량률 ${rec.loss.toFixed(1)}%` + (bean ? ` · ${bean.name} 남은 생두 ${this.remainingG(bean).toLocaleString("ko-KR")}g` : ""));
   },
   renderStock(){
     this.fillBeanSelects(); this.stockHint();
@@ -1893,15 +2121,15 @@ const app = {
     hist.sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.id - a.id);
     const label = {green_in: "생두 입고", green_adj: "생두 보정", roasted_use: "원두 사용"};
     const ed = this.editing && this.editing.kind === "stock" ? hist.find(e => e.id === this.editing.id) : null;
-    const histHtml = (ed ? this.stockEditHtml(ed) : "") + (hist.length ? `<div class="card"><h2>재고 기록 내역</h2><table>${hist.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.name)}<br><span class="small">${label[e.type]} ${e.type === "roasted_use" ? "−" + fmt(e.g) : sign(e.g)}${e.note ? " · " + esc(e.note) : ""}</span></td><td><button class="sec" onclick="app.edit('stock', ${e.id})">수정</button> <button class="sec" onclick="app.delStock(${e.id})">삭제</button></td></tr>`).join("")}</table></div>` : "");
+    const histHtml = (ed ? this.stockEditHtml(ed) : "") + (hist.length ? `<div class="card"><h2>재고 기록 내역</h2><table>${hist.map(e => `<tr><td>${esc(e.date)}</td><td>${esc(e.name)}<br><span class="small">${label[e.type]} ${e.type === "roasted_use" ? "−" + fmt(e.g) : sign(e.g)}${e.type === "green_in" && Number(e.price) > 0 && !/kg당/.test(e.note || "") ? ` · kg당 ${Number(e.price).toLocaleString("ko-KR")}원` : ""}${e.note ? " · " + esc(e.note) : ""}</span></td><td><button class="sec" onclick="app.edit('stock', ${e.id})">수정</button> <button class="sec" onclick="app.delStock(${e.id})">삭제</button></td></tr>`).join("")}</table></div>` : "");
     $("stock-out").innerHTML = beans.length
       ? `<div class="card"><h2>재고 현황</h2><div class="kv"><b>남은 생두 합계</b><span><b>${fmt(totalG)}</b></span><b>원두 재고 합계</b><span><b>${fmt(totalR)}</b></span></div>${freeTxt}</div>${cards}${histHtml}`
       : `<div class="card"><h2>재고 현황</h2>등록된 생두가 없습니다. 「내 생두」에서 먼저 등록하면 남은 생두와 원두 재고가 여기에 표시됩니다.${freeTxt}</div>`;
   },
 
   /* ---------- 3. 배치 기록 ---------- */
-  load(){ try { return JSON.parse(localStorage.getItem("roast-batches") || "[]"); } catch(e){ return []; } },
-  store(a){ try { localStorage.setItem("roast-batches", JSON.stringify(a)); } catch(e){ this.notify("브라우저 저장소를 사용할 수 없습니다. JSON 내보내기를 이용해 주세요."); } },
+  load(){ return this.get("roast-batches", []); },
+  store(a){ return this.put("roast-batches", a); },
   dayOf(iso){ const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); },
   // 저장소(bean.json)에 있는 배치도 기록 목록에 보이도록 앱의 배치 형식으로 바꾼다
   fromBeanBatch(bean, b){
@@ -1910,7 +2138,7 @@ const app = {
     const events = {}; Object.entries(b.events && typeof b.events === "object" ? b.events : {}).forEach(([k, v]) => { if(v && n(v.t) != null) events[k] = {t: n(v.t), T: n(v.T)}; });
     return {id: b.id, date: b.date, profile: s(b.profile) || this.profileOf(bean).name, profileId: b.profileId || bean.profileId, beanId: bean.id, bean: bean.name,
       charge: n(b.charge), cold: !!b.cold, second: !!b.second, env: s(b.env), note: s(b.note), weight: n(b.weightG), out: n(b.outG), loss: n(b.loss),
-      total: n(b.total), dev: n(b.dev), dtr: n(b.dtr), events, points: Array.isArray(b.points) ? b.points.filter(p => p && n(p.t) != null && n(p.T) != null).map(p => ({t: n(p.t), T: n(p.T)})) : [], tasting: s(b.tasting), manual: !!b.manual, heat: Array.isArray(b.heat) ? b.heat : [], targetLevel: b.targetLevel || null, targetLoss: Array.isArray(b.targetLoss) && b.targetLoss.length === 2 && b.targetLoss.every(v => n(v) != null) ? b.targetLoss.map(n) : null, fromRepo: true};
+      total: n(b.total), dev: n(b.dev), dtr: n(b.dtr), events, points: Array.isArray(b.points) ? b.points.filter(p => p && n(p.t) != null && n(p.T) != null).map(p => ({t: n(p.t), T: n(p.T)})) : [], tasting: s(b.tasting), manual: !!b.manual, heat: Array.isArray(b.heat) ? b.heat : [], targetLevel: b.targetLevel || null, targetLoss: Array.isArray(b.targetLoss) && b.targetLoss.length === 2 && b.targetLoss.every(v => n(v) != null) ? b.targetLoss.map(n) : null, scores: b.scores && typeof b.scores === "object" ? Object.fromEntries(Object.entries(b.scores).filter(([k, v]) => n(v) != null).map(([k, v]) => [k, n(v)])) : {}, flaw: FLAWS[b.flaw] ? b.flaw : "", fromRepo: true};
   },
   logList(){
     const tomb = this.tomb(), local = this.load(), ids = new Set(local.map(b => b.id)), extra = [];
@@ -1941,11 +2169,11 @@ const app = {
       <div><label>메모</label><input class="ed-note" value="${esc(b.note)}"></div></div>
       <div class="row" style="margin-top:8px"><button class="pri" data-bid="${esc(b.id)}" onclick="app.saveBatchEdit(this.dataset.bid, this)">저장</button><button class="sec" onclick="app.cancelEdit()">취소</button></div></div>`;
   },
-  saveBatchEdit(id, btn){
+  async saveBatchEdit(id, btn){
     const card = btn.closest(".card"), q = s => card.querySelector(s).value, b = this.findBatch(id); if(!b) return;
     const w = parseFloat(q(".ed-weight")), out = parseFloat(q(".ed-out")), ch = parseFloat(q(".ed-charge"));
     if(!(w > 0)) return this.notify("투입한 생두(g)를 입력해 주세요.");
-    if(out > 0 && out >= w) return this.notify("배출 무게가 투입 무게보다 크거나 같습니다. 숫자를 확인해 주세요.");
+    if(!(await this.checkOut(w, out))) return;
     const bean = this.beans[q(".ed-bean")] || null, day = q(".ed-date") || this.dayOf(b.date);
     b.beanId = bean ? bean.id : null; b.bean = bean ? bean.name : "";
     if(bean && b.manual){ b.profile = this.profileOf(bean).name; b.profileId = bean.profileId; }
@@ -1953,14 +2181,14 @@ const app = {
     b.charge = isNaN(ch) ? null : ch; b.note = q(".ed-note").trim();
     if(day !== this.dayOf(b.date)) b.date = new Date(day + "T12:00:00").toISOString();
     delete b.fromRepo; this.upsertBatch(b); this.editing = null; this.renderLog(); this.renderBeans();
-    this.notify("수정했습니다." + (bean ? ` ${bean.name} 남은 생두 ${this.remainingG(bean).toLocaleString("ko-KR")}g` : ""));
+    this.saved("수정했습니다." + (bean ? ` ${bean.name} 남은 생두 ${this.remainingG(bean).toLocaleString("ko-KR")}g` : ""));
   },
   stockEditHtml(e){
     const opts = Object.values(this.beans).map(x => `<option value="${esc(x.id)}" ${x.id === e.beanId ? "selected" : ""}>${esc(x.name)}</option>`).join("");
     const types = [["green_in", "생두 입고 (+)"], ["green_adj", "생두 보정 (양수 +, 음수 −)"], ["roasted_use", "원두 사용 (−)"]].map(([k, l]) => `<option value="${k}" ${k === e.type ? "selected" : ""}>${l}</option>`).join("");
     return `<div class="card" data-editing="1"><b>재고 기록 수정</b><div class="grid" style="margin-top:8px">
       <div><label>생두</label><select class="ed-bean">${opts}</select></div><div><label>종류</label><select class="ed-type">${types}</select></div>
-      <div><label>양 (g)</label><input class="ed-g" type="number" value="${e.g}"></div><div><label>날짜</label><input class="ed-date" type="date" value="${esc(e.date)}"></div>
+      <div><label>양 (g)</label><input class="ed-g" type="number" value="${e.g}"></div><div><label>kg당 가격 (원, 입고만)</label><input class="ed-price" type="number" value="${this.stockPrice(e) ?? ""}"></div><div><label>날짜</label><input class="ed-date" type="date" value="${esc(e.date)}"></div>
       <div><label>메모</label><input class="ed-note" value="${esc(e.note || "")}"></div></div>
       <div class="row" style="margin-top:8px"><button class="pri" onclick="app.saveStockEdit(${e.id}, this)">저장</button><button class="sec" onclick="app.cancelEdit()">취소</button></div></div>`;
   },
@@ -1969,10 +2197,10 @@ const app = {
     const g = parseFloat(q(".ed-g")), type = q(".ed-type");
     if(!bean) return this.notify("생두를 선택해 주세요.");
     if(isNaN(g) || g === 0) return this.notify("양(g)을 입력해 주세요.");
-    const rec = {id, date: q(".ed-date") || this.today(), beanId: bean.id, type, g: type === "green_adj" ? g : Math.abs(g), note: q(".ed-note").trim()};
+    const rec = {id, date: q(".ed-date") || this.today(), beanId: bean.id, type, g: type === "green_adj" ? g : Math.abs(g), note: q(".ed-note").trim(), price: type === "green_in" && parseFloat(q(".ed-price")) > 0 ? parseFloat(q(".ed-price")) : null};
     const a = this.loadStock(), i = a.findIndex(x => x.id === id); if(i >= 0) a[i] = rec; else a.push(rec); this.storeStock(a);
     this.editing = null; this.renderLog(); this.renderBeans();
-    this.notify(`수정했습니다. ${bean.name} 남은 생두 ${this.remainingG(bean).toLocaleString("ko-KR")}g`);
+    this.saved(`수정했습니다. ${bean.name} 남은 생두 ${this.remainingG(bean).toLocaleString("ko-KR")}g`);
   },
   beanEditHtml(b){
     const sel = (v, cur) => v === (cur || "") ? "selected" : "";
@@ -1990,6 +2218,7 @@ const app = {
       <div><label>추천 로스팅 (밝은 쪽)</label><select class="ed-sr-from">${this.srOptions((b.sellerRoast || {}).from || "")}</select></div>
       <div><label>추천 로스팅 (어두운 쪽)</label><select class="ed-sr-to">${this.srOptions((b.sellerRoast || {}).to || "")}</select></div>
       <div><label>목표 배전도</label><select class="ed-level">${LEVELS.map(l => `<option value="${l.key}" ${l.key === this.beanLevel(b).key ? "selected" : ""}>${l.name}${this.sellerLevels(b.sellerRoast).includes(l.key) ? " ★추천" : ""}</option>`).join("")}</select></div>
+      <div><label>로스팅 프로파일</label><select class="ed-profile">${PROFILES.map(p => `<option value="${p.id}" ${p.id === b.profileId ? "selected" : ""}>${p.name}</option>`).join("")}</select></div>
       <div><label>상태</label><select class="ed-status"><option value="active" ${sel("active", b.status === "consumed" ? "consumed" : "active")}>사용 중</option><option value="consumed" ${sel("consumed", b.status)}>소비 완료</option></select></div></div>
       <label style="margin-top:8px">컵 노트</label><input class="ed-cup" value="${esc(b.cupNotes || "")}">
       <div class="row" style="margin-top:8px"><button class="pri" onclick="app.saveBeanEdit(this)">저장</button><button class="sec" onclick="app.cancelEdit()">취소</button></div></div>`;
@@ -2003,12 +2232,12 @@ const app = {
     const e = {name: q(".ed-name").trim(), purchasedG: Math.round(kg * 1000), pricePerKg: num(".ed-price"), supplier: q(".ed-supplier").trim(), purchasedAt: q(".ed-pdate") || b.purchasedAt,
       density: num(".ed-density"), moisture: num(".ed-moist"), crop: q(".ed-crop"), status: q(".ed-status"),
       grade: q(".ed-grade").trim(), harvestYear: num(".ed-harvest") ? Math.round(num(".ed-harvest")) : null, cupNotes: q(".ed-cup").trim(),
-      sellerRoast: this.srFrom(outer.querySelector(".ed-sr-from"), outer.querySelector(".ed-sr-to")), targetLevel: q(".ed-level")};
+      sellerRoast: this.srFrom(outer.querySelector(".ed-sr-from"), outer.querySelector(".ed-sr-to")), targetLevel: q(".ed-level"), profileId: q(".ed-profile")};
     Object.assign(b, e); this.edits[b.id] = e; this.saveEdits(); this.saveBeans();
-    this.editing = null; this.renderBeans(); this.renderLog(); this.notify("수정했습니다.");
+    this.editing = null; this.renderBeans(); this.renderLog(); this.saved("수정했습니다.");
   },
   renderLog(){
-    this.renderStock();
+    this.renderStock(); this.backupInfo();
     const all = this.logList(), box = $("log-out");
     if(!all.length){ box.innerHTML = '<div class="card">저장된 배치가 없습니다. 로스팅 세션에서 기록을 저장하거나 위의 「로스팅 수동 기록」을 이용하세요.</div>'; return; }
     box.innerHTML = all.map((b,i) => {
@@ -2022,11 +2251,63 @@ const app = {
       <b>투입 온도</b><span>${b.charge != null ? b.charge + "℃" : "-"}${b.cold ? " · 겨울·바람" : ""}${b.second ? " · 연속 배치" : ""}</span>
       <b>이벤트</b><span>${Object.entries(b.events||{}).map(([k,v]) => esc((app.EVENTS.find(e=>e.k===k)||{label:k}).label)+" "+mmss(v.t)+(v.T!=null?" / "+v.T+"℃":"")).join(" · ")}</span>
       <b>환경/메모</b><span>${esc(b.env)} ${esc(b.note)}</span>
-      <b>숙성 기준</b><span>${this.readyRange(b)}</span></div>
+      <b>숙성 기준</b><span>${this.readyRange(b)}</span>
+      ${this.costText(b) ? `<b>원가</b><span>${this.costText(b)}</span>` : ""}</div>
+      <details style="margin-top:8px" ontoggle="if(this.open) app.curve(this)" data-bid="${esc(b.id)}"><summary style="cursor:pointer">온도 곡선 보기·비교</summary><div class="cv-body"></div></details>
+      <details style="margin-top:8px" data-bid="${esc(b.id)}" ${this.scoreOpen === String(b.id) ? "open" : ""}><summary style="cursor:pointer">맛 점수${this.scoreText(b)}</summary>
+        <div class="grid" style="margin-top:8px">${SCORES.map(k => `<div><label>${k}</label><select onchange="app.setScore(this, '${k}')"><option value="">-</option>${[1, 2, 3, 4, 5].map(n => `<option ${(b.scores || {})[k] === n ? "selected" : ""}>${n}</option>`).join("")}</select></div>`).join("")}
+        <div><label>종합 (10점)</label><input type="number" min="0" max="10" step="0.5" inputmode="decimal" value="${(b.scores || {})["종합"] ?? ""}" onchange="app.setScore(this, '종합')"></div>
+        <div style="grid-column:1/-1"><label>추출을 바꿔도 남는 나쁜 맛 (다음 투입 온도 제안에 반영)</label><select onchange="app.setScore(this, 'flaw')"><option value="">없음</option>${Object.entries(FLAWS).map(([k, f]) => `<option value="${k}" ${b.flaw === k ? "selected" : ""}>${f.label}</option>`).join("")}</select></div></div>
+        <p class="small">1~5점 척도는 이 앱이 정한 것입니다. 쓴맛·떫음만 있으면 추출 과다일 수 있으니 먼저 분쇄를 굵게 해 보세요.</p></details>
       <label style="margin-top:8px">숙성 후 평가 (추출 레시피, 향/산미/단맛/바디/여운, 점수, 다음 배치 변경점 1~2개)</label>
       <textarea rows="2" data-bid="${esc(b.id)}" onchange="app.setTasting(this.dataset.bid, this.value)">${esc(b.tasting)}</textarea>
       <div class="row" style="margin-top:6px" data-bid="${esc(b.id)}"><button class="sec" onclick="app.edit('batch', this.parentNode.dataset.bid)">수정</button><button class="sec" onclick="app.del(this.parentNode.dataset.bid)">삭제</button></div></div>`;
     }).join("");
+  },
+  scoreText(b){ const s = b.scores || {}, t = SCORES.filter(k => s[k]).map(k => `${k} ${s[k]}`); if(s["종합"] != null) t.push(`종합 ${s["종합"]}/10`); if(FLAWS[b.flaw]) t.push(FLAWS[b.flaw].label); return t.length ? " · " + esc(t.join(" · ")) : ""; },
+  setScore(el, k){
+    const id = el.closest("[data-bid]").dataset.bid, b = this.findBatch(id); if(!b) return;
+    if(k === "flaw") b.flaw = el.value;
+    else { const v = parseFloat(el.value), s = {...(b.scores || {})}; if(isNaN(v)) delete s[k]; else s[k] = Math.max(0, Math.min(k === "종합" ? 10 : 5, v)); b.scores = s; }
+    delete b.fromRepo; this.upsertBatch(b); this.scoreOpen = String(id);
+    el.closest("details").querySelector("summary").textContent = "맛 점수" + this.scoreText(b).replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+    this.renderBeans(); this.showSuggest();
+    const bean = this.beans[b.beanId], rows = bean && this.chargeRows(bean.profileId, bean), sg = k === "flaw" && bean && this.suggestFrom(rows[rows.length - 1], this.profileOf(bean), rows);
+    if(sg) this.saved(`기록했습니다. 다음 투입 온도 제안 ${sg.next}℃.`);
+  },
+  /* ---------- 온도 곡선 비교 ---------- */
+  curve(box, otherId){
+    const a = this.findBatch(box.dataset.bid), body = box.querySelector(".cv-body"); if(!a) return;
+    const list = this.logList().filter(b => String(b.id) !== String(a.id) && ((b.points || []).length > 1 || Object.keys(b.events || {}).length));
+    const prev = list.find(b => b.beanId && b.beanId === a.beanId && String(b.date) < String(a.date)), o = otherId === "" ? null : otherId != null ? this.findBatch(otherId) : prev || null;
+    const nm = b => `${this.dayOf(b.date).slice(5)} ${b.bean || b.profile}`, evs = this.EVENTS.filter(e => (a.events || {})[e.k] || (o && (o.events || {})[e.k]));
+    const cell = v => v ? mmss(v.t) + (v.T != null ? ` / ${v.T}℃` : "") : "-", diff = (x, y) => { if(!x || !y) return "-"; const d = Math.round(x.t - y.t); return d ? `${d > 0 ? "+" : "−"}${mmss(Math.abs(d))}` : "같음"; };
+    body.innerHTML = `<div style="margin-top:8px"><label>겹쳐 볼 배치</label><select onchange="app.curve(this.closest('details'), this.value)"><option value="">(없음)</option>${list.map(b => `<option value="${esc(b.id)}" ${o && String(o.id) === String(b.id) ? "selected" : ""}>${esc(nm(b))} · ${b.charge != null ? b.charge + "℃" : "투입 온도 없음"}</option>`).join("")}</select></div>
+      <div class="cv-plot"></div>
+      ${evs.length || a.charge != null ? `<table style="margin-top:6px"><tr><th></th><th>이 배치</th>${o ? "<th>비교</th><th>차이</th>" : ""}</tr>
+        <tr><td>투입 온도</td><td>${a.charge != null ? a.charge + "℃" : "-"}</td>${o ? `<td>${o.charge != null ? o.charge + "℃" : "-"}</td><td>${a.charge != null && o.charge != null ? (a.charge - o.charge > 0 ? "+" : "") + (a.charge - o.charge) + "℃" : "-"}</td>` : ""}</tr>
+        ${evs.map(e => { const x = (a.events || {})[e.k], y = o && (o.events || {})[e.k]; return `<tr><td>${e.label}</td><td>${cell(x)}</td>${o ? `<td>${cell(y)}</td><td>${diff(x, y)}</td>` : ""}</tr>`; }).join("")}</table>` : ""}`;
+    this.curvePlot(body.querySelector(".cv-plot"), a, o, nm);
+  },
+  curvePlot(el, a, o, nm){
+    const ser = [[a, "var(--c1)", ""], [o, "var(--c2)", "6 4"]].filter(([b]) => b && (b.points || []).length > 1).map(([b, col, dash]) => ({b, col, dash, pts: b.points.slice().sort((x, y) => x.t - y.t)}));
+    if(!ser.length){ el.innerHTML = '<p class="small">온도 기록이 2개 이상 있어야 곡선이 그려집니다. 진행 화면이나 상세 세션에서 온도를 30초~1분마다 기록해 보세요.</p>'; return; }
+    const W = Math.max(280, el.clientWidth), H = 220, L = 34, Rr = 10, T = 10, B = 24, all = ser.flatMap(s => s.pts);
+    const xm = Math.max(300, Math.ceil(Math.max(...all.map(p => p.t)) / 60) * 60), y0 = Math.floor(Math.min(...all.map(p => p.T)) / 20) * 20, y1 = Math.max(y0 + 20, Math.ceil(Math.max(...all.map(p => p.T)) / 20) * 20);
+    const x = t => L + t / xm * (W - L - Rr), y = v => T + (y1 - v) / (y1 - y0) * (H - T - B), gy = [], gx = [], st = Math.max(20, Math.ceil((y1 - y0) / 100) * 20);
+    for(let v = y0; v <= y1; v += st) gy.push(v); for(let m = 0; m <= xm; m += 120) gx.push(m);
+    el.innerHTML = `<div class="small" style="margin-top:8px">${ser.map(s => `<div><span class="key" style="border-color:${s.col};border-top-style:${s.dash ? "dashed" : "solid"}"></span>${s.b === a ? "이 배치" : "비교"} · ${esc(nm(s.b))}</div>`).join("")}</div>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="시간에 따른 온도 곡선. 값은 아래 표에 있습니다." style="display:block;touch-action:pan-y">
+      ${gy.map(v => `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 4}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${v}</text>`).join("")}
+      ${gx.map(m => `<text x="${x(m)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--mute)">${mmss(m)}</text>`).join("")}
+      ${ser.map(s => `<polyline fill="none" stroke="${s.col}" stroke-width="2" stroke-linejoin="round" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""} points="${s.pts.map(p => x(p.t).toFixed(1) + "," + y(p.T).toFixed(1)).join(" ")}"/>${s.pts.map(p => `<circle cx="${x(p.t).toFixed(1)}" cy="${y(p.T).toFixed(1)}" r="4" fill="${s.col}" stroke="var(--card)" stroke-width="2"/>`).join("")}`).join("")}
+      <line class="cv-x" y1="${T}" y2="${H - B}" stroke="var(--ink)" visibility="hidden"/></svg><div class="small cv-tip">곡선을 짚으면 그 시각의 온도(℃)가 나옵니다.</div>`;
+    const svg = el.querySelector("svg"), line = el.querySelector(".cv-x"), tip = el.querySelector(".cv-tip");
+    const at = (pts, t) => { for(let i = 1; i < pts.length; i++) if(t >= pts[i - 1].t && t <= pts[i].t){ const p = pts[i - 1], q = pts[i]; return p.T + (q.T - p.T) * (q.t === p.t ? 0 : (t - p.t) / (q.t - p.t)); } return null; };
+    const show = e => { const r = svg.getBoundingClientRect(), t = Math.max(0, Math.min(xm, ((e.clientX - r.left) * W / r.width - L) / (W - L - Rr) * xm));
+      line.setAttribute("x1", x(t)); line.setAttribute("x2", x(t)); line.setAttribute("visibility", "visible");
+      tip.textContent = mmss(t) + " · " + ser.map(s => { const v = at(s.pts, t); return `${s.b === a ? "이 배치" : "비교"} ${v == null ? "-" : Math.round(v) + "℃"}`; }).join(" · "); };
+    svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show);
   },
   setTasting(id, v){ const b = this.findBatch(id); if(b){ b.tasting = v; delete b.fromRepo; this.upsertBatch(b); } },
   async del(id){
@@ -2045,24 +2326,65 @@ const app = {
         const b = document.createElement("button"); b.className = cls || "sec"; b.textContent = label;
         b.onclick = () => fn ? fn(b) : close(val); box.appendChild(b);
       });
-      $("dlg").hidden = false;
+      $("dlg").hidden = false; const f = box.querySelector(".pri") || box.lastChild; if(f) f.focus();
     });
   },
-  ask(msg){ return this.dialog(msg, [["취소", false], ["확인", true, "pri"]]); },
+  ask(msg, yes){ return this.dialog(msg, [["취소", false], [yes || "확인", true, "pri"]]); },
   exportText(name, mime, text){
-    this.dialog(name + " — 아래 내용을 복사해서 대화창에 붙여넣으세요.", [
-      ["복사", null, "pri", b => {
+    // 링크 페이지(다른 화면 안에 끼워진 상태)에서는 브라우저가 다운로드를 막으므로 복사만 보여 준다
+    const framed = self !== top;
+    return this.dialog(name + (framed ? " — 아래 내용을 복사해 메모나 메일에 붙여 넣어 두세요." : " — 파일로 저장하거나, 아래 내용을 복사해 두세요."), [
+      ...(framed ? [] : [["파일로 저장", null, "pri", b => this.saveFile(name, mime, text).then(m => { if(m) b.textContent = m; })]]),
+      ["복사", null, "sec", b => {
         const pick = () => { const t = $("dlg-text"); t.focus(); t.select(); b.textContent = "직접 복사하세요"; };
         try { navigator.clipboard.writeText(text).then(() => { b.textContent = "복사됨"; }, pick); } catch(e){ pick(); }
       }],
       ["닫기", true]
     ], text);
   },
+  async saveFile(name, mime, text){
+    const blob = new Blob([text], {type: mime});
+    try {
+      const f = new File([blob], name, {type: mime});
+      if(/Android|iPhone|iPad/.test(navigator.userAgent) && navigator.canShare && navigator.canShare({files: [f]})){ await navigator.share({files: [f], title: name}); return "내보냄"; }
+    } catch(e){ if(e.name === "AbortError") return ""; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    return "다운로드 폴더 확인";
+  },
+  /* ---------- 전체 백업·복원 ---------- */
+  BACKUP: {"roast-beans": {}, "roast-bean-edits": {}, "roast-batches": [], "roast-stock": [], "roast-deleted": [], "roast-day": null, "roast-heat-names": {}, "roast-cart": []},
+  backupText(){ const data = {}; Object.keys(this.BACKUP).forEach(k => { data[k] = this.get(k, this.BACKUP[k]); }); return JSON.stringify({app: "roast-note", v: 1, at: new Date().toISOString(), data}); },
+  async backup(){
+    await this.exportText(`roast-note-backup-${this.today()}.json`, "application/json", this.backupText());
+    this.put("roast-last-backup", this.today()); this.backupInfo();
+  },
+  backupInfo(){ const d = this.get("roast-last-backup", null); $("bk-last").textContent = d ? `마지막으로 백업 창을 연 날: ${d}` : "아직 백업한 적이 없습니다."; },
+  restoreFile(files){ if(files[0]) files[0].text().then(t => this.restore(t)); $("bk-file").value = ""; },
+  async restore(text){
+    let d; try { const j = JSON.parse(text); if(j.app !== "roast-note" || !j.data) throw 0; d = j; } catch(e){ return this.notify("이 앱의 전체 백업이 아닙니다. 「전체 백업 만들기」로 만든 파일이나 글을 넣어 주세요."); }
+    if((this.s && !this.s.done) || (this.run && !this.run.finished)) return this.notify("로스팅이 진행 중입니다. 끝낸 뒤에 불러와 주세요.");
+    const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {}, arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [], num = v => v == null || v === "" || !isFinite(Number(v)) ? null : Number(v);
+    const D = d.data, out = {};
+    out["roast-beans"] = Object.fromEntries(Object.values(obj(D["roast-beans"])).filter(b => this.validBean(b)).map(b => [b.id, b]));
+    out["roast-batches"] = arr(D["roast-batches"]).filter(b => b.id != null && !isNaN(new Date(b.date))).map(b => ({...b, ...Object.fromEntries(["weight", "out", "loss", "total", "dev", "dtr", "charge"].map(k => [k, num(b[k])]))}));
+    out["roast-stock"] = arr(D["roast-stock"]).filter(e => num(e.id) != null && num(e.g) != null).map(e => ({...e, id: num(e.id), g: num(e.g)}));
+    out["roast-deleted"] = Array.isArray(D["roast-deleted"]) ? D["roast-deleted"].map(String) : [];
+    out["roast-bean-edits"] = obj(D["roast-bean-edits"]); out["roast-heat-names"] = obj(D["roast-heat-names"]); out["roast-cart"] = arr(D["roast-cart"]);
+    out["roast-day"] = D["roast-day"] && Array.isArray(D["roast-day"].rows) ? D["roast-day"] : null;
+    const n = o => `생두 ${Object.keys(o["roast-beans"]).length}종, 배치 ${o["roast-batches"].length}개, 재고 기록 ${o["roast-stock"].length}개`;
+    const cur = Object.fromEntries(Object.keys(this.BACKUP).map(k => [k, this.get(k, this.BACKUP[k])]));
+    if(!(await this.ask(`이 기기의 기록을 백업(${String(d.at || "").slice(0, 10)})으로 바꿀까요?\n\n지금: ${n(cur)}\n백업: ${n(out)}\n\n지금 기록은 지워집니다.`, "백업으로 바꾸기"))) return;
+    // 하나라도 저장에 실패하면 원래 기록으로 되돌린다
+    const ok = Object.entries(out).every(([k, v]) => this.put(k, v));
+    if(!ok){ Object.entries(out).forEach(([k]) => this.drop(k)); Object.entries(cur).forEach(([k, v]) => this.put(k, v)); return this.notify("저장 공간이 부족해 불러오지 못했습니다. 원래 기록을 그대로 두었습니다."); }
+    this.run = null; this.runSave(); this.loadBeans(); this.dayLoad(); $("bk-text").value = ""; this.editing = null;
+    this.renderBeans(); this.renderLog(); this.showSuggest(); this.notify(`백업을 불러왔습니다. ${n(out)}`);
+  },
   exportJson(){ this.exportText("roast-batches.json", "application/json", JSON.stringify(this.logList(), null, 2)); },
   exportCsv(){
     const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const head = ["날짜","프로파일","생두","투입(g)","배출(g)","감량률(%)","총시간(초)","디벨롭(초)","DTR(%)","환경","메모","평가"];
-    const rows = this.logList().map(b => [b.date,b.profile,b.bean,b.weight,b.out,b.loss!=null?b.loss.toFixed(1):"",b.total,b.dev,b.dtr!=null?b.dtr.toFixed(1):"",b.env,b.note,b.tasting].map(q).join(","));
+    const head = ["날짜","프로파일","생두","투입(g)","배출(g)","감량률(%)","총시간(초)","디벨롭(초)","DTR(%)","환경","메모","평가","생두값(원)",...SCORES,"종합","나쁜 맛"];
+    const rows = this.logList().map(b => [b.date,b.profile,b.bean,b.weight,b.out,b.loss!=null?b.loss.toFixed(1):"",b.total,b.dev,b.dtr!=null?b.dtr.toFixed(1):"",b.env,b.note,b.tasting,(this.batchCost(b)||{}).total,...SCORES.map(k => (b.scores||{})[k]),(b.scores||{})["종합"],FLAWS[b.flaw] ? FLAWS[b.flaw].label : ""].map(q).join(","));
     this.exportText("roast-batches.csv", "text/csv", "﻿" + [head.map(q).join(","), ...rows].join("\n"));
   },
 
@@ -2122,6 +2444,34 @@ const app = {
       html += `<p class="small">${light ? "라이트 진하기: 진하게 1:2.2 · 보통 1:2.35 · 연하게 1:2.5 (지식 베이스 1:2.2~1:2.5)." : "미디엄 이상은 지식 베이스 기준이 1:2 하나라서 진하기 선택은 적용하지 않습니다."}</p>`;
     }
     $("brew-out").innerHTML = this.restHtml() + html + `<p class="small">물: 총경도 약 50~175ppm, 무취·무염소. 초순수·증류수는 밍밍해집니다.</p>`;
+    if(!this.bt) this.btRender();
+  },
+  /* ---------- 추출 타이머 ---------- */
+  bt: null, btLast: "",
+  btPlan(){
+    const dose = parseFloat($("b-dose").value) || 0, w = Math.round(dose * parseFloat($("b-ratio").value));
+    if($("b-type").value === "esp") return {kind: "esp", range: [25, 32], steps: [{t: 0, txt: "추출 시작"}, {t: 25, txt: "목표 구간 시작"}, {t: 32, txt: "목표 구간 끝"}]};
+    const bloom = Math.round(dose * 2.5), at = i => Math.round(bloom + (w - bloom) * i / 3);
+    return {kind: "drip", range: [150, 210], steps: [{t: 0, txt: "뜸", g: bloom}, {t: 40, txt: "1차 붓기", g: at(1)}, {t: 75, txt: "2차 붓기", g: at(2)}, {t: 110, txt: "3차 붓기", g: w}, {t: 150, txt: "마무리 구간 (3:30까지)"}]};
+  },
+  btStart(){ this.audio(); this.btLast = ""; this.bt = {t0: Date.now(), plan: this.btPlan(), n: 0}; this.btT = setInterval(() => this.btTick(), 200); this.wake(true); this.btRender(); },
+  btStop(){
+    const t = (Date.now() - this.bt.t0) / 1000, [lo, hi] = this.bt.plan.range; clearInterval(this.btT); this.bt = null; this.wake(false);
+    this.btLast = `${mmss(t)} · ` + (t < lo ? "목표보다 빠릅니다. 신맛이 날카로우면 분쇄를 가늘게 하세요." : t > hi ? "목표보다 깁니다. 쓰거나 떫으면 분쇄를 굵게 하세요." : "목표 시간 안입니다."); this.btRender();
+  },
+  btTick(){
+    const b = this.bt; if(!b) return; const t = (Date.now() - b.t0) / 1000, n = b.plan.steps.filter(s => t >= s.t).length;
+    if(n !== b.n){ if(b.n) this.beep(1); b.n = n; this.btRender(); }
+    const el = $("bt-time"), nx = b.plan.steps[n]; if(el) el.textContent = mmss(Math.floor(t)); if($("bt-next")) $("bt-next").textContent = nx ? `${nx.txt}까지 ${Math.ceil(nx.t - t)}초` : "";
+  },
+  btRender(){
+    const b = this.bt, p = b ? b.plan : this.btPlan(), cur = b ? p.steps.filter(s => (Date.now() - b.t0) / 1000 >= s.t).length - 1 : -1;
+    $("bt-out").innerHTML = `<div class="bt-time" id="bt-time">${b ? mmss(Math.floor((Date.now() - b.t0) / 1000)) : "0:00"}</div><div class="small" id="bt-next"></div>
+      <table><tr><th>시각</th><th>할 일</th>${p.kind === "drip" ? "<th>저울 눈금</th>" : ""}</tr>${p.steps.map((s, i) => `<tr class="${i === cur ? "now" : ""}"><td>${mmss(s.t)}</td><td>${s.txt}</td>${p.kind === "drip" ? `<td>${s.g ? s.g + "g까지" : ""}</td>` : ""}</tr>`).join("")}</table>
+      ${this.btLast ? `<div class="alert">${this.btLast}</div>` : ""}
+      <button class="pri" style="margin-top:8px" onclick="app.${b ? "btStop" : "btStart"}()">${b ? "■ 추출 끝" : "▶ 물 붓기 시작"}</button>
+      ${p.kind === "drip" ? '<p class="small">뜸 물량·시간과 총 시간은 지식 베이스 범위의 값이고, 세 번에 나눠 붓는 시각과 양은 지식 베이스에 없는 예시입니다.</p>' : ""}`;
+    this.btTick();
   },
   ey(){
     const tds = parseFloat($("e-tds").value), out = parseFloat($("e-out").value), dose = parseFloat($("e-dose").value);

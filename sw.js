@@ -2,7 +2,7 @@
 // 로스팅 중 전파가 약해도 앱이 열리고, 새 버전과 beans/ 파일은 온라인일 때 바로 반영된다.
 // 주의: 이 파일은 UTF-8(BOM 없음)로 저장한다. 다른 인코딩으로 저장하면 한글 주석이 깨지면서 줄바꿈이 사라져
 // 아래 코드가 주석 안으로 들어가 서비스 워커 설치가 실패한다(v12~v15에서 실제로 발생, SHELL 미정의).
-const CACHE = "roast-note-v16";
+const CACHE = "roast-note-v17";
 const VENDOR = "roast-vendor-v1"; // OCR 데이터는 앱 버전이 바뀌어도 지우지 않는다(vendor/ 파일을 바꾸면 v2로 올린다)
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
