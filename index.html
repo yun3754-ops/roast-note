@@ -11,7 +11,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>홈로스팅 노트</title>
-<meta name="claude:search" content="홈로스팅 기록 앱. 생두 등록과 재고, 투입 온도 제안, 연속 로스팅 타이머와 제스처 모드, 온도 곡선 비교, 맛 점수, 배치 원가, 핸드드립 추출 타이머, 생두 가격 비교와 전체 백업을 한 화면에서 쓴다. 커피 로스팅 로그, 로스팅 일지.">
+<meta name="claude:search" content="홈로스팅 기록 앱. 생두 등록과 재고, 투입 온도 제안, 연속 로스팅 타이머, 온도 곡선 비교, 맛 점수, 배치 원가, 핸드드립 추출 타이머, 생두 가격 비교와 전체 백업을 한 화면에서 쓴다. 커피 로스팅 로그, 로스팅 일지.">
 <style>
 :root{--bg:#f6f1ea;--card:#fffdf9;--ink:#2b211b;--mute:#7a6a5d;--line:#e2d7c8;--accent:#8a4b24;--accent2:#c9894f;--ok:#2f7d4f;--warn:#b7791f;--bad:#b3392e;--on:#fff;--c1:#8a4b24;--c2:#2a78d6}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1511;--card:#251d17;--ink:#f1e8de;--mute:#a8998a;--line:#3a2e25;--accent:#d98e57;--accent2:#a8683a;--ok:#5fbf86;--warn:#e0a94a;--bad:#e5736a;--on:#1b1511;--c1:#c87f49;--c2:#5598e7;color-scheme:dark}}
@@ -59,12 +59,10 @@ ul{margin:6px 0;padding-left:20px}
 #savebar{position:fixed;left:0;right:0;top:0;z-index:55;background:var(--bad);color:var(--on);padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #savebar button{border:1px solid var(--on);background:transparent;color:var(--on);border-radius:8px;padding:6px 10px;font:inherit}
 #dlg-msg{white-space:pre-line}
-#run.gest,#run.gest *{touch-action:none;user-select:none;-webkit-user-select:none}
-#run.gest .tapctl,#run:not(.gest) .gestctl{display:none!important}
-.gest-help{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:15px;text-align:center;color:var(--mute)}
-.gest-help b{color:var(--ink)}
-#run-gest{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:40px;font-weight:700;line-height:1.3;background:var(--bg);color:var(--mute);pointer-events:none}
-#run-gest.go{background:var(--accent);color:var(--on)}
+@media (prefers-reduced-motion:no-preference){section.fromR{animation:fromR .18s ease-out}section.fromL{animation:fromL .18s ease-out}}
+@keyframes fromR{from{transform:translateX(40px);opacity:.3}}
+@keyframes fromL{from{transform:translateX(-40px);opacity:.3}}
+body{overflow-x:clip}
 .run-temp{display:flex;gap:8px;justify-content:center;align-items:center}
 .run-temp input{width:120px}
 .bt-time{font-size:56px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -225,7 +223,6 @@ tr.now td{background:var(--bg);font-weight:700}
     <div class="row" style="margin-top:8px">
       <button class="sec" onclick="app.dayAddRow()">＋ 생두 추가</button>
       <label style="margin:0 0 8px"><input type="checkbox" id="day-cold" style="width:auto" onchange="app.day.cold = this.checked; app.daySave(); app.dayRender()"> 겨울·바람 부는 날</label>
-      <label style="margin:0 0 8px"><input type="checkbox" id="day-gest" style="width:auto" onchange="app.gestSet(this.checked)"> 제스처 모드 (진행 화면을 밀어서 조작)</label>
     </div>
     <details class="small" style="margin-top:8px"><summary style="cursor:pointer">내 버너 눈금 (휴대용 가스버너 다이얼 위치 적어 두기)</summary>
       <p>앱은 화력을 강·중강·중·중약·약 다섯 단계로 안내합니다. 각 단계가 내 버너의 어느 위치인지 적어 두면 가이드와 진행 화면에 함께 나옵니다. 예: 「끝까지」, 「눈금 3」, 「불꽃 2cm」.</p>
@@ -380,16 +377,14 @@ tr.now td{background:var(--bg);font-weight:700}
 </main>
 <!-- 연속 로스팅 진행 화면: 큰 버튼 하나로 투입 → 옐로우 → 1차 크랙 → 배출 -->
 <div id="run" hidden>
-  <div class="run-top"><span id="run-info"></span><span style="flex:0 0 auto"><button class="sec" id="run-gbtn" onclick="app.gestSet(!app.gesture)">제스처</button> <button class="sec" onclick="app.runEnd()">그만하기</button></span></div>
+  <div class="run-top"><span id="run-info"></span><button class="sec" onclick="app.runEnd()">그만하기</button></div>
   <div id="run-timer" class="run-timer">0:00</div>
   <div id="run-target" class="run-target"></div>
   <div id="run-heat" class="run-heat"></div>
   <div id="run-alert" class="run-alert" hidden></div>
-  <button id="run-big" class="run-big" onclick="app.runBig(event)"></button>
-  <div class="gest-help gestctl"><span><b>→</b> 다음 단계 기록</span><span><b>←</b> 방금 것 취소</span><span><b>↑</b> <span class="gest-v"></span> 올리기</span><span><b>↓</b> <span class="gest-v"></span> 내리기</span></div>
-  <div class="run-temp tapctl" id="run-temp-row"><input id="run-temp" type="number" inputmode="decimal" aria-label="온도계 눈금 (℃, 선택)" placeholder="온도 ℃ (선택)"><button class="sec" onclick="app.runTemp()">온도 기록</button></div>
-  <div id="run-gest" hidden></div>
-  <div class="run-sub tapctl"><button class="sec" onclick="app.runUndo()">↶ 방금 누른 것 취소</button><span id="run-charge"></span></div>
+  <button id="run-big" class="run-big" onclick="app.runTap()"></button>
+  <div class="run-temp" id="run-temp-row"><input id="run-temp" type="number" inputmode="decimal" aria-label="온도계 눈금 (℃, 선택)" placeholder="온도 ℃ (선택)"><button class="sec" onclick="app.runTemp()">온도 기록</button></div>
+  <div class="run-sub"><button class="sec" onclick="app.runUndo()">↶ 방금 누른 것 취소</button><span id="run-charge"></span></div>
 </div>
 <div id="savebar" role="alert" hidden><span>저장하지 못한 기록이 있습니다. 앱을 닫으면 사라집니다.</span><span><button onclick="app.backup()">백업</button> <button onclick="app.retryPending()">다시 저장</button></span></div>
 <div id="dlg" class="ov" role="dialog" aria-modal="true" aria-labelledby="dlg-msg" hidden><div class="box">
@@ -552,7 +547,7 @@ const app = {
     $("p-dens-help").textContent = "대략 0.72 이상 고밀도, 0.65 이하 저밀도.";
     this.brew(); this.ey(); this.degas(); this.cup(); this.renderLog();
     this.loadBeans(); this.dayLoad(); this.renderBeans(); this.loadRepoBeans(false); this.showSuggest();
-    this.safetyRender(); this.gestInit(); this.btRender();
+    this.safetyRender(); this.swipeInit(); this.btRender();
     this.linkLabels(); let lk = 0; new MutationObserver(() => { if(!lk) lk = setTimeout(() => { lk = 0; this.linkLabels(); }, 50); }).observe(document.body, {childList: true, subtree: true});
     ["input", "change"].forEach(ev => $("t-roast").addEventListener(ev, e => this.sSync(e.target.id)));
     window.addEventListener("beforeunload", e => { if(this.hasPending()){ e.preventDefault(); e.returnValue = ""; } });
@@ -563,10 +558,33 @@ const app = {
     else this.sRestore();
     document.addEventListener("visibilitychange", () => { if(!document.hidden && (!$("run").hidden || (this.s && !this.s.done) || this.bt)) this.wake(true); });
   },
+  /* ---------- 옆으로 밀어 항목(탭) 넘기기 ---------- */
+  swipeInit(){
+    this.drop("roast-gesture"); let g = null;
+    // 좌우로 움직이는 칸(탭 줄, 슬라이더, 곡선, 옆으로 넘치는 글)과 입력칸에서 시작한 것은 넘기지 않는다
+    const own = el => { for(; el && el !== document.body; el = el.parentElement){ if(el.matches("nav,input,select,textarea,svg,canvas,#run,.ov,#savebar") || (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true; } return false; };
+    document.addEventListener("touchstart", e => {
+      const t = e.touches[0]; g = null;
+      // 화면 양 끝 24px은 휴대폰의 「뒤로」 동작에 맡긴다
+      if(e.touches.length > 1 || !$("run").hidden || !$("dlg").hidden || t.clientX < 24 || t.clientX > innerWidth - 24 || own(e.target)) return;
+      g = {x: t.clientX, y: t.clientY, at: Date.now()};
+    }, {passive: true});
+    document.addEventListener("touchcancel", () => { g = null; }, {passive: true});
+    document.addEventListener("touchend", e => {
+      if(!g) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, ms = Date.now() - g.at; g = null;
+      if(Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2 || ms > 800 || String(getSelection())) return;
+      this.tabMove(dx < 0 ? 1 : -1);
+    }, {passive: true});
+  },
+  tabMove(d){
+    const b = [...document.querySelectorAll("nav button")], n = b[b.findIndex(x => x.classList.contains("on")) + d]; if(!n) return;
+    this.tab(n.dataset.t); scrollTo(0, 0);
+    const s = $("t-" + n.dataset.t), c = d > 0 ? "fromR" : "fromL"; s.classList.add(c); setTimeout(() => s.classList.remove(c), 250);
+  },
   tab(k){
     if(!$("t-"+k)) k = "beans";
     document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "t-"+k));
-    document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === k));
+    document.querySelectorAll("nav button").forEach(b => { b.classList.toggle("on", b.dataset.t === k); if(b.dataset.t === k) $("tabs").scrollLeft = b.offsetLeft - ($("tabs").clientWidth - b.offsetWidth) / 2; });
     if(k === "roast") this.draw();
     if(k === "log") this.renderLog();
     if(k === "beans") this.renderBeans();
@@ -1419,7 +1437,7 @@ const app = {
     if(!this.day || !$("day-rows")) return;
     this.day.rows = this.day.rows.filter(r => this.beans[r.beanId]);
     if(!this.day.rows.length && this.activeBeans().length) this.dayAddRow(null, true);
-    $("day-cold").checked = !!this.day.cold; $("day-gest").checked = this.gesture;
+    $("day-cold").checked = !!this.day.cold;
     const act = this.activeBeans();
     $("day-rows").innerHTML = this.day.rows.length ? this.day.rows.map((r, i) => `<div class="grid" style="margin-bottom:8px;align-items:end">
       <div style="grid-column:1/-1"><label>생두</label><select onchange="app.daySet(${i}, 'beanId', this.value)">${act.map(b => `<option value="${esc(b.id)}" ${b.id === r.beanId ? "selected" : ""}>${esc(b.name)} · 남은 ${this.remainingG(b).toLocaleString("ko-KR")}g</option>`).join("")}</select></div>
@@ -1476,7 +1494,7 @@ const app = {
       <li>배출 후 4분 이내 냉각 (채반+선풍기) · 진행 화면에 냉각 타이머가 나옵니다</li><li>투입 온도 시작값은 지식 베이스에 없는 추정치입니다. 옐로우 시각으로 보정합니다.</li>
       <li>버너 화력은 상대 단계(강·중강·중·중약·약)입니다. 아래 「내 버너 눈금」에 실제 다이얼 위치를 적어 두면 함께 표시합니다.</li></ul>
       <button class="pri noprint" style="width:100%;font-size:18px;padding:14px" onclick="app.runStart()">▶ 연속 로스팅 시작</button>
-      <p class="small">진행 화면에서는 큰 버튼 하나만 누릅니다: 투입 → 옐로우 → 1차 크랙 → 배출 (배치당 4번). 배출 무게는 끝나고 한꺼번에 입력합니다. 제스처 모드를 켜면 버튼 대신 화면을 밀어서 기록합니다. 화면은 켜진 채로 유지되고, 화력을 낮출 때·배출 구간에서 소리와 진동으로 알립니다.</p></div>${blocks}`;
+      <p class="small">진행 화면에서는 큰 버튼 하나만 누릅니다: 투입 → 옐로우 → 1차 크랙 → 배출 (배치당 4번). 배출 무게는 끝나고 한꺼번에 입력합니다. 화면은 켜진 채로 유지되고, 화력을 낮출 때·배출 구간에서 소리와 진동으로 알립니다.</p></div>${blocks}`;
   },
   // 결과 카드: 끝난 배치의 배출 무게를 한꺼번에 입력
   dayResultHtml(){
@@ -1537,19 +1555,17 @@ const app = {
   },
   runAlertOnce(key, n){ if(this.run.alerted[key]) return; this.run.alerted[key] = 1; this.runSave(); this.beep(n || 2); },
   runAdj(d){ if(!this.run || this.run.t0 || this.run.finished) return; this.run.charge = {v: this.run.charge.v + d, why: "직접 조정"}; this.runSave(); this.runTick(); },
-  // 큰 버튼. 제스처 모드에서는 손가락으로 누른 것은 무시한다(키보드·화면 낭독기의 누르기는 detail이 0이라 그대로 받는다)
-  runBig(e){ if(this.gesture && e.detail !== 0) return this.notify("제스처 모드입니다. 화면을 오른쪽으로 밀면 기록합니다."); this.runTap(); },
-  // 기록했거나 확인을 물었으면 true, 연달아 눌러 무시했으면 false
+  // 1.5초 안에 연달아 누른 것은 무시한다
   runTap(){
-    const r = this.run, now = Date.now(); if(!r || !$("dlg").hidden) return false;
-    if(now - (this.runLast || 0) < 1500) return false;
+    const r = this.run, now = Date.now(); if(!r || !$("dlg").hidden) return;
+    if(now - (this.runLast || 0) < 1500) return;
     this.runLast = now; this.audio();
-    if(r.finished){ this.runClose(); return true; }
+    if(r.finished){ this.runClose(); return; }
     const el = $("run-temp"), T = parseFloat(el.value);
     if(!r.t0){
       const plan = this.heatPlan(this.beans[r.q[r.i].beanId]);
       r.t0 = now; r.ev = {}; r.alerted = {}; r.dropAt = null; r.heat = plan.dry; r.hlog = [{t: 0, lv: plan.dry, k: "start"}]; r.pts = [{t: 0, T: r.charge.v}]; el.value = "";
-      this.runSave(); this.runTick(); return true;
+      this.runSave(); this.runTick(); return;
     }
     const k = !r.ev.yellow ? "yellow" : !r.ev.c1s ? "c1s" : "drop", t = Math.round((now - r.t0) / 1000), t0 = r.t0;
     const go = () => { el.value = ""; this.runMark(k, t, isNaN(T) ? null : T); };
@@ -1559,7 +1575,6 @@ const app = {
       const nm = {yellow: "옐로우", c1s: "1차 크랙", drop: "배출"}[k];
       this.ask(`아직 ${mmss(t)}입니다. 지금을 「${nm}」로 기록할까요?`, `${nm} 기록`).then(ok => { if(ok && this.run === r && r.t0 === t0 && !r.ev[k]){ this.runLast = Date.now(); go(); } });
     } else go();
-    return true;
   },
   runMark(k, t, T){
     const r = this.run; r.ev[k] = {t, T}; if(T != null) (r.pts = r.pts || []).push({t, T});
@@ -1575,49 +1590,6 @@ const app = {
     const r = this.run, T = parseFloat($("run-temp").value); if(!r || !r.t0) return this.notify("투입을 누른 뒤에 기록할 수 있습니다.");
     if(isNaN(T)) return this.notify("온도를 입력해 주세요.");
     (r.pts = r.pts || []).push({t: Math.round((Date.now() - r.t0) / 1000), T}); $("run-temp").value = ""; this.runSave(); this.notify(`${T}℃를 기록했습니다.`);
-  },
-  /* ---------- 제스처 모드: 진행 화면 어디서나 밀어서 조작 ---------- */
-  gesture: false,
-  gestSet(on){ this.gesture = !!on; this.put("roast-gesture", this.gesture); this.gestShow(); if(!$("run").hidden) this.runTick(); },
-  gestShow(){ $("run").classList.toggle("gest", this.gesture); $("run-gbtn").textContent = this.gesture ? "제스처 끄기" : "제스처 켜기"; $("day-gest").checked = this.gesture; },
-  gestText(d){
-    const r = this.run; if(!r) return "";
-    if(d === "right") return r.finished ? "결과 입력" : !r.t0 ? "투입" : !r.ev.yellow ? "옐로우" : !r.ev.c1s ? "1차 크랙" : "배출";
-    if(d === "left") return "방금 것 취소";
-    if(r.finished) return "";
-    if(!r.t0) return `투입 온도 ${r.charge.v + (d === "up" ? 5 : -5)}℃`;
-    const lv = this.heatStep(r.heat, d === "up" ? 1 : -1); return lv === r.heat ? `화력 ${lv} (끝 단계)` : `화력 ${this.heatTxt(lv)}`;
-  },
-  gestDo(d){
-    const txt = this.gestText(d); if(!txt) return; this.audio();
-    if(d === "right"){ if(!this.runTap()) return; }
-    else if(d === "left") this.runUndo();
-    else if(this.run.t0) this.runHeat(d === "up" ? 1 : -1);
-    else this.runAdj(d === "up" ? 5 : -5);
-    try { if(navigator.vibrate) navigator.vibrate(d === "right" ? 120 : [50, 60, 50]); } catch(e){}
-    if($("dlg").hidden && !$("run").hidden){ const g = $("run-gest"); g.textContent = txt; g.className = "go"; g.hidden = false; clearTimeout(this.gestT); this.gestT = setTimeout(() => { g.hidden = true; }, 700); }
-  },
-  gestInit(){
-    this.gesture = !!this.get("roast-gesture", false); this.gestShow();
-    const el = $("run"), box = $("run-gest"); let g = null, swiped = 0;
-    // 화면 너비의 20%(최소 70px) 이상, 한 방향으로 뚜렷하게 밀었을 때만 인정한다
-    const dir = e => { const dx = e.clientX - g.x, dy = e.clientY - g.y, ax = Math.abs(dx), ay = Math.abs(dy);
-      if(Math.max(ax, ay) < Math.max(70, Math.min(innerWidth, 700) * 0.2)) return ""; return ax > ay * 1.5 ? (dx > 0 ? "right" : "left") : ay > ax * 1.5 ? (dy < 0 ? "up" : "down") : ""; };
-    const cancel = () => { if(g){ g = null; box.hidden = true; } };
-    el.addEventListener("pointerdown", e => {
-      if(!this.gesture || !$("dlg").hidden) return;
-      if(!e.isPrimary) return cancel(); // 두 손가락은 무시
-      if(e.button || e.target.closest("button.sec")) return;
-      clearTimeout(this.gestT); box.hidden = true; g = {id: e.pointerId, x: e.clientX, y: e.clientY};
-    });
-    window.addEventListener("pointermove", e => {
-      if(!g || e.pointerId !== g.id) return;
-      const d = dir(e), t = d && this.gestText(d); box.hidden = !t; if(t){ box.className = ""; box.textContent = "놓으면 " + t; }
-    });
-    window.addEventListener("pointerup", e => { if(!g || e.pointerId !== g.id) return; const d = dir(e); cancel(); if(d){ swiped = Date.now(); this.gestDo(d); } });
-    window.addEventListener("pointercancel", cancel);
-    // 민 뒤에 따라오는 클릭은 버린다
-    el.addEventListener("click", e => { if(Date.now() - swiped < 400){ e.stopPropagation(); e.preventDefault(); } }, true);
   },
   runHeatSet(lv, t, k){
     const r = this.run; if(lv === r.heat) return;
@@ -1671,12 +1643,10 @@ const app = {
     const put = (id, html) => { const el = $(id); if(el._h !== html){ el.innerHTML = html; el._h = html; } };
     const rng = a => `${mmss(a[0])}~${mmss(a[1])}`, now = Date.now();
     let alert = "";
-    document.querySelectorAll(".gest-v").forEach(x => { const v = r.t0 ? "화력" : "투입 온도"; if(x.textContent !== v) x.textContent = v; });
     $("run-temp-row").hidden = !r.t0;
-    const arrow = this.gesture ? "→ 밀어서 " : "";
     if(r.finished){
       put("run-info", `연속 로스팅 ${r.done.length}배치 완료`); put("run-timer", "끝"); put("run-target", esc(r.lastMsg)); put("run-heat", this.runCoolHtml()); put("run-charge", "");
-      put("run-alert", ""); $("run-alert").hidden = true; put("run-big", arrow + "결과 입력<small>배출 무게를 한꺼번에 입력합니다</small>"); return;
+      put("run-alert", ""); $("run-alert").hidden = true; put("run-big", "결과 입력<small>배출 무게를 한꺼번에 입력합니다</small>"); return;
     }
     const it = r.q[r.i], b = this.beans[it.beanId], p = this.profileOf(b), plan = this.heatPlan(b);
     put("run-info", `배치 ${r.i + 1}/${r.q.length} · ${esc(b.name)} · ${it.w}g`);
@@ -1687,7 +1657,7 @@ const app = {
       put("run-heat", this.runCoolHtml() + `<div>시작 화력 <b>${esc(this.heatTxt(plan.dry))}</b>${r.i > 0 ? '<br><span class="small">연속 배치: 첫 배치보다 약간 낮게 · 채프 제거</span>' : ""}</div>`);
       put("run-charge", `<button class="sec" onclick="app.runAdj(-5)">−5℃</button> <button class="sec" onclick="app.runAdj(5)">+5℃</button>`);
       put("run-alert", ""); $("run-alert").hidden = true;
-      put("run-big", `${arrow}투입<small>${r.charge.v}℃에서 생두를 넣고 바로 ${this.gesture ? "밀기" : "누르기"}</small>`); return;
+      put("run-big", `투입<small>${r.charge.v}℃에서 생두를 넣고 바로 누르기</small>`); return;
     }
     const t = (now - r.t0) / 1000, ev = r.ev; let target, label, hint;
     put("run-timer", mmss(t)); put("run-charge", `투입 ${r.charge.v}℃`);
@@ -1712,9 +1682,9 @@ const app = {
     if(t > 900) alert = "총 15분 초과 · 향이 납작해질 수 있습니다";
     if(!alert && r.heatMsg && now < r.heatMsg.until) alert = esc(r.heatMsg.txt);
     put("run-target", target);
-    put("run-heat", `<button class="sec tapctl" aria-label="화력 내리기" onclick="app.runHeat(-1)">▼</button>화력 <b>${esc(this.heatTxt(r.heat))}</b><button class="sec tapctl" aria-label="화력 올리기" onclick="app.runHeat(1)">▲</button>`);
+    put("run-heat", `<button class="sec" aria-label="화력 내리기" onclick="app.runHeat(-1)">▼</button>화력 <b>${esc(this.heatTxt(r.heat))}</b><button class="sec" aria-label="화력 올리기" onclick="app.runHeat(1)">▲</button>`);
     put("run-alert", alert); $("run-alert").hidden = !alert;
-    put("run-big", `${arrow}${label}<small>${this.gesture ? hint.replace("누르기", "밀기") : hint}</small>`);
+    put("run-big", `${label}<small>${hint}</small>`);
   },
   // 배출 후 냉각 타이머(지식 베이스 3.2: 4분 이내 실온)
   runCoolHtml(){
