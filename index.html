@@ -18,13 +18,23 @@
 :root[data-theme="dark"]{--bg:#1b1511;--card:#251d17;--ink:#f1e8de;--mute:#a8998a;--line:#3a2e25;--accent:#d98e57;--accent2:#a8683a;--ok:#5fbf86;--warn:#e0a94a;--bad:#e5736a;--on:#1b1511;--c1:#c87f49;--c2:#5598e7;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-header{padding:14px 16px 0;max-width:900px;margin:0 auto}
-h1{font-size:20px;margin:0 0 2px}
-header p{margin:0;color:var(--mute);font-size:13px}
-nav{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:900px;margin:0 auto}
-nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:999px;font:inherit;cursor:pointer}
-nav button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
-main{max-width:900px;margin:0 auto;padding:0 16px 40px}
+html,body{touch-action:pan-y pinch-zoom}
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding-top:max(env(safe-area-inset-top,0px),var(--sb,0px))}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+#subs{display:flex;gap:6px;padding:10px 16px;max-width:900px;margin:0 auto}
+#subs button{flex:1 1 0;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 6px;border-radius:999px;font:inherit;cursor:pointer;white-space:nowrap}
+#subs button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1 1 0;border:0;background:none;color:var(--mute);padding:8px 0 9px;font:inherit;font-size:15px;line-height:1.35;cursor:pointer;-webkit-tap-highlight-color:transparent}
+nav button i{display:block;font-style:normal;font-size:20px;filter:grayscale(1);opacity:.65}
+nav button.on{color:var(--accent);font-weight:700;box-shadow:inset 0 3px var(--accent)}
+nav button.on i{filter:none;opacity:1}
+body.kb nav{display:none}
+main{position:relative;overflow-x:clip;max-width:900px;margin:0 auto;padding:0 16px calc(84px + env(safe-area-inset-bottom,0px))}
+section.peek{display:block;position:absolute;left:16px;right:16px}
+section.move{will-change:transform}
+#buy-list .card,#log-out .card{content-visibility:auto;contain-intrinsic-size:auto 240px}
+.tools button{display:block;width:100%;text-align:left;margin-top:8px}
 section{display:none}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
 .card h2{font-size:16px;margin:0 0 10px}
@@ -51,7 +61,8 @@ ul{margin:6px 0;padding-left:20px}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
 .box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;max-width:520px;width:100%;display:grid;gap:10px}
 .box textarea{font:12px/1.4 ui-monospace,monospace}
-#toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:60}
+#toast{pointer-events:none;position:fixed;left:16px;right:16px;bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:60}
+#run:not([hidden])~#toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 .chips button.on{background:var(--accent);border-color:var(--accent);color:var(--on)}
@@ -59,9 +70,6 @@ ul{margin:6px 0;padding-left:20px}
 #savebar{position:fixed;left:0;right:0;top:0;z-index:55;background:var(--bad);color:var(--on);padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;font-size:14px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 #savebar button{border:1px solid var(--on);background:transparent;color:var(--on);border-radius:8px;padding:6px 10px;font:inherit}
 #dlg-msg{white-space:pre-line}
-@media (prefers-reduced-motion:no-preference){section.fromR{animation:fromR .18s ease-out}section.fromL{animation:fromL .18s ease-out}}
-@keyframes fromR{from{transform:translateX(40px);opacity:.3}}
-@keyframes fromL{from{transform:translateX(-40px);opacity:.3}}
 body{overflow-x:clip}
 .run-temp{display:flex;gap:8px;justify-content:center;align-items:center}
 .run-temp input{width:120px}
@@ -69,7 +77,7 @@ body{overflow-x:clip}
 tr.now td{background:var(--bg);font-weight:700}
 .key{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
 .evbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
-#run{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:700px;margin:0 auto}
+#run{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;gap:10px;padding:calc(12px + max(env(safe-area-inset-top,0px),var(--sb,0px))) 16px calc(16px + env(safe-area-inset-bottom,0px));max-width:700px;margin:0 auto}
 .run-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .run-timer{font-size:84px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;line-height:1}
 .run-target{text-align:center;font-size:18px;line-height:1.5}
@@ -86,11 +94,8 @@ tr.now td{background:var(--bg);font-weight:700}
 </style>
 </head>
 <body>
-<header>
-  <h1>☕ 홈로스팅 노트</h1>
-  <p>홈로스팅·바리스타 지식 베이스 기반 · 수치는 출발점이므로 자신의 로그로 보정하세요</p>
-</header>
-<nav id="tabs"></nav>
+<header><h1>홈로스팅 노트</h1><div id="subs"></div></header>
+<nav id="tabs" aria-label="큰 항목"></nav>
 <main>
 
 <!-- 1. 프로파일 추천 -->
@@ -162,6 +167,9 @@ tr.now td{background:var(--bg);font-weight:700}
 
 <!-- 내 생두 -->
 <section id="t-beans">
+  <div id="beans-out"></div>
+  <details id="reg-box">
+    <summary class="card" style="cursor:pointer;font-weight:600">＋ 새 생두 등록</summary>
   <div class="card">
     <h2>상품 페이지로 등록</h2>
     <p class="small">세웅지씨·커피리브레 생두 상세 페이지의 글을 전체 선택해 복사하고 아래에 붙여 넣으면 가장 정확합니다. 생두명·원산지·지역·농장·고도·품종·가공·컵 노트·수확연도·가격(1kg 기준)을 읽어 등록 폼을 채웁니다.</p>
@@ -204,11 +212,11 @@ tr.now td{background:var(--bg);font-weight:700}
     <label style="margin-top:10px"><input type="checkbox" id="nb-expensive" style="width:auto"> 고가 생두 (소량으로 나눠 배전도를 비교하는 계획을 만듭니다)</label>
     <div class="row" style="margin-top:8px"><button class="pri" onclick="app.addBean()">등록하고 가이드 보기</button></div>
   </details>
-  <div id="beans-out"></div>
   <details class="small" style="margin-top:4px">
     <summary style="cursor:pointer">고급: bean.json 파일 불러오기</summary>
     <p>Claude가 저장소에 등록해 준 생두 파일(<code>bean.json</code>)을 가져올 때만 사용합니다.</p>
     <input id="bn-file" aria-label="bean.json 파일 고르기" type="file" accept=".json,application/json" multiple style="width:auto" onchange="app.importBeans(this.files)">
+  </details>
   </details>
 </section>
 
@@ -229,18 +237,27 @@ tr.now td{background:var(--bg);font-weight:700}
       <div class="grid" id="heat-names"></div></details>
   </div>
   <div id="day-guide"></div>
+  <details class="card tools"><summary style="cursor:pointer;font-weight:600">다른 도구</summary>
+    <button class="sec" onclick="app.tab('plan')"><b>프로파일 추천</b><br><span class="small">가공·품종·밀도로 시작 프로파일 보기</span></button>
+    <button class="sec" onclick="app.tab('roast')"><b>상세 세션</b><br><span class="small">한 배치를 온도·RoR 곡선까지 자세히 기록</span></button>
+    <p class="small">수치는 홈로스팅 지식 베이스를 바탕으로 한 출발점입니다. 자신의 기록으로 보정하세요.</p>
+  </details>
 </section>
 
 <!-- 생두 구매: 세웅지씨·커피리브레·GSC 통합 목록(1kg 가격), 생두찾기 필터, 가성비, 구매 계획 -->
 <section id="t-buy">
-  <div class="card" id="buy-head"><h2>생두 구매</h2><p class="small">불러오는 중…</p></div>
+  <div class="card" id="buy-head"><h2>생두 찾기</h2><p class="small">불러오는 중…</p></div>
   <div class="card" id="buy-reg" hidden style="border-color:var(--accent)"></div>
   <div class="card" id="buy-cart-card" hidden></div>
   <div class="card">
-    <h2>생두찾기</h2>
+    <h2>찾는 조건</h2>
     <div class="grid">
       <div style="grid-column:1/-1"><label>검색 (이름·농장·컵 노트)</label><input id="bf-q" placeholder="예: 게이샤, 예가체프, 복숭아" oninput="app.buyRender()"></div>
       <div><label>판매처</label><select id="bf-site" onchange="app.buyRender()"><option value="">전체</option><option value="sw">세웅지씨</option><option value="lb">커피리브레</option><option value="gsc">GSC</option></select></div>
+      <div><label>정렬</label><select id="bf-sort" onchange="app.buyRender()"><option value="value">가성비 높은 순</option><option value="low">가격 낮은 순</option><option value="high">가격 높은 순</option><option value="new">신규 입고 먼저</option><option value="year">최근 연도 먼저</option><option value="score">컵 점수 높은 순</option></select></div>
+    </div>
+    <details id="bf-more" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">조건 더 보기 <span id="bf-more-sum" class="small"></span></summary>
+    <div class="grid" style="margin-top:8px">
       <div><label>국가</label><select id="bf-country" onchange="app.buyRender()"></select></div>
       <div><label>가공</label><select id="bf-proc" onchange="app.buyRender()"><option value="">전체</option><option>워시드</option><option>내추럴</option><option>허니</option><option>무산소</option><option>디카페인</option><option>기타</option></select></div>
       <div><label>등급</label><select id="bf-tier" onchange="app.buyRender()"><option value="">전체</option><option>커머셜</option><option>하이커머셜</option><option>스페셜티</option><option>마이크로랏</option></select></div>
@@ -250,7 +267,6 @@ tr.now td{background:var(--bg);font-weight:700}
       <div><label>디카페인 공정</label><select id="bf-dmethod" onchange="app.buyRender()"><option value="">전체</option><option>스위스 워터</option><option>마운틴 워터</option><option>슈가케인(EA)</option><option>CO2</option><option>기타</option></select></div>
       <div><label>추천 배전도</label><select id="bf-level" onchange="app.buyRender()"></select></div>
       <div><label>1kg 최대 가격 (원)</label><input id="bf-max" type="number" inputmode="numeric" placeholder="예: 30000" oninput="app.buyRender()"></div>
-      <div><label>정렬</label><select id="bf-sort" onchange="app.buyRender()"><option value="value">가성비 높은 순</option><option value="low">가격 낮은 순</option><option value="high">가격 높은 순</option><option value="new">신규 입고 먼저</option><option value="year">최근 연도 먼저</option><option value="score">컵 점수 높은 순</option></select></div>
     </div>
     <details id="bf-flavor-box" style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">향미 고르기 <span id="bf-flavor-sum" class="small"></span></summary>
       <div class="row" style="margin:8px 0">
@@ -272,6 +288,7 @@ tr.now td{background:var(--bg);font-weight:700}
       <button class="sec" onclick="app.buyReset()">조건 초기화</button>
       <button class="sec" onclick="app.buyReset(); $('bf-decaf').value = 'only'; $('bf-sort').value = 'low'; app.buyRender()">디카페인만 비교</button>
     </div>
+    </details>
   </div>
   <div id="buy-decaf"></div>
   <div id="buy-list"></div>
@@ -306,12 +323,8 @@ tr.now td{background:var(--bg);font-weight:700}
     </div>
     <div class="row" style="margin-top:8px"><button class="pri" onclick="app.addManualRoast()">로스팅 기록 추가</button></div>
   </details>
-  <div class="row" style="margin-bottom:10px">
-    <button class="sec" onclick="app.exportCsv()">CSV 내보내기</button>
-    <button class="sec" onclick="app.exportJson()">JSON 내보내기</button>
-  </div>
-  <div class="card">
-    <h2>전체 백업</h2>
+  <details class="card" id="bk-box"><summary style="cursor:pointer;font-weight:600">백업·내보내기</summary>
+    <h2 style="margin-top:12px">전체 백업</h2>
     <p class="small">생두·배치·재고·계획·버너 눈금을 한 파일에 담습니다. 휴대폰을 바꿀 때 새 휴대폰에서 불러오세요. <span id="bk-last"></span></p>
     <div class="row"><button class="pri" onclick="app.backup()">전체 백업 만들기</button></div>
     <details class="small" style="margin-top:10px"><summary style="cursor:pointer">백업 불러오기</summary>
@@ -319,7 +332,12 @@ tr.now td{background:var(--bg);font-weight:700}
       <div><label>백업 파일</label><input id="bk-file" type="file" accept=".json,application/json" onchange="app.restoreFile(this.files)"></div>
       <div style="margin-top:8px"><label>또는 백업 글 붙여 넣기</label><textarea id="bk-text" rows="3"></textarea></div>
       <button class="sec" style="margin-top:6px" onclick="app.restore($('bk-text').value)">붙여 넣은 백업 불러오기</button></details>
+    <h2 style="margin-top:16px">표·파일로 내보내기</h2>
+  <div class="row">
+    <button class="sec" onclick="app.exportCsv()">CSV 내보내기</button>
+    <button class="sec" onclick="app.exportJson()">JSON 내보내기</button>
   </div>
+  </details>
   <div id="log-out"></div>
 </section>
 
@@ -350,6 +368,8 @@ tr.now td{background:var(--bg);font-weight:700}
     <div id="brew-out" style="margin-top:10px"></div>
   </div>
   <div class="card"><h2>추출 타이머</h2><div id="bt-out"></div></div>
+  <details>
+    <summary class="card" style="cursor:pointer;font-weight:600">숙성 일정·수율·커핑 계산</summary>
   <div class="card">
     <h2>추출 수율(EY) 계산</h2>
     <div class="grid">
@@ -372,6 +392,7 @@ tr.now td{background:var(--bg);font-weight:700}
     <div class="row"><div><label>컵 수</label><input id="c-n" type="number" value="3" style="width:90px" oninput="app.cup()"></div><div id="cup-out"></div></div>
     <p class="small">SCA 간이 방식: 원두 8.25g : 물 150ml, 로스팅 후 8~24시간, 물 약 93℃, 4분 후 크러스트 브레이크, 약 70℃부터 슬러핑.</p>
   </div>
+  </details>
 </section>
 
 </main>
@@ -497,7 +518,7 @@ const app = {
   /* ---------- 저장: 실패하면 화면 메모리에 붙들고 알린다 ---------- */
   pending: {},
   put(key, val){
-    const j = JSON.stringify(val); let ok = true;
+    const j = JSON.stringify(val); let ok = true; this.rev++;
     try { localStorage.setItem(key, j); } catch(e){ ok = false; try { ok = localStorage.getItem(key) === j; } catch(_){} }
     if(ok) delete this.pending[key]; else this.pending[key] = j;
     if(ok && Object.keys(this.pending).length) this.flush();
@@ -507,7 +528,7 @@ const app = {
   drop(key){ delete this.pending[key]; try { localStorage.removeItem(key); } catch(e){} this.saveBar(); },
   flush(){ Object.entries(this.pending).forEach(([k, j]) => { try { localStorage.setItem(k, j); delete this.pending[k]; } catch(e){} }); },
   hasPending(){ return Object.keys(this.pending).length > 0; },
-  saveBar(){ $("savebar").hidden = !this.hasPending(); },
+  saveBar(){ const b = $("savebar"); b.hidden = !this.hasPending(); document.documentElement.style.setProperty("--sb", b.hidden ? "0px" : b.offsetHeight + "px"); },
   retryPending(){ this.flush(); this.saveBar(); this.notify(this.hasPending() ? "아직 저장하지 못했습니다. 「백업」으로 파일을 남긴 뒤 휴대폰의 저장 공간을 비워 주세요." : "모두 저장했습니다."); },
   // 저장에 성공했을 때만 성공 문구를 보여 준다
   saved(msg){ this.notify(this.hasPending() ? "저장하지 못했습니다. 휴대폰의 저장 공간을 확인하고, 위쪽 「백업」을 눌러 기록을 남겨 주세요." : msg); },
@@ -533,8 +554,7 @@ const app = {
   },
 
   init(){
-    const tabs = [["buy","생두 구매"],["beans","내 생두"],["day","로스팅"],["brew","추출·숙성"],["log","배치 기록"],["diag","진단"],["plan","프로파일 추천"],["roast","상세 세션"]];
-    $("tabs").innerHTML = tabs.map(([k,l]) => `<button data-t="${k}" onclick="app.tab('${k}')">${l}</button>`).join("");
+    $("tabs").innerHTML = this.GROUPS.map((g, i) => `<button data-g="${i}" onclick="app.goGroup(${i})"><i aria-hidden="true">${g.icon}</i>${g.name}</button>`).join("");
     $("r-profile").innerHTML = PROFILES.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
     $("r-events").innerHTML = this.EVENTS.map(e => `<button class="${e.drop?"pri":"sec"}" id="ev-${e.k}" onclick="app.mark('${e.k}')" disabled>${e.label}</button>`).join("");
     $("d-sym").innerHTML = '<option value="">선택하세요</option>' + SYMPTOMS.map((s,i) => `<option value="${i}">${s.k}</option>`).join("");
@@ -551,46 +571,95 @@ const app = {
     this.linkLabels(); let lk = 0; new MutationObserver(() => { if(!lk) lk = setTimeout(() => { lk = 0; this.linkLabels(); }, 50); }).observe(document.body, {childList: true, subtree: true});
     ["input", "change"].forEach(ev => $("t-roast").addEventListener(ev, e => this.sSync(e.target.id)));
     window.addEventListener("beforeunload", e => { if(this.hasPending()){ e.preventDefault(); e.returnValue = ""; } });
-    this.tab(location.hash.slice(1) || "beans");
+    this.tab(location.hash.slice(1) || (this.activeBeans().length ? "day" : "beans"));
+    if(!Object.keys(this.beans).length) $("reg-box").open = true;
+    // 옆 항목을 미리 그려 두어 밀자마자 보이게 한다
+    setTimeout(() => ["buy", "beans", "day", "brew"].forEach((k, i) => setTimeout(() => { if(k !== this.cur) this.refresh(k); }, i * 60)), 300);
+    let vh = innerHeight, vw = innerWidth; window.addEventListener("resize", () => { if(innerWidth !== vw){ vw = innerWidth; vh = 0; } vh = Math.max(vh, innerHeight); document.body.classList.toggle("kb", innerHeight < vh * .75); });
     window.addEventListener("resize", () => this.draw());
     // 화면이 꺼졌다 켜지거나 새로고침돼도 진행 중인 배치의 타이머는 이어진다(시작 시각을 저장)
     if(this.run && !this.run.finished && this.run.t0){ this.tab("day"); this.runOpen(); }
     else this.sRestore();
     document.addEventListener("visibilitychange", () => { if(!document.hidden && (!$("run").hidden || (this.s && !this.s.done) || this.bt)) this.wake(true); });
   },
-  /* ---------- 옆으로 밀어 항목(탭) 넘기기 ---------- */
-  swipeInit(){
-    this.drop("roast-gesture"); let g = null;
-    // 좌우로 움직이는 칸(탭 줄, 슬라이더, 곡선, 옆으로 넘치는 글)과 입력칸에서 시작한 것은 넘기지 않는다
-    const own = el => { for(; el && el !== document.body; el = el.parentElement){ if(el.matches("nav,input,select,textarea,svg,canvas,#run,.ov,#savebar") || (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true; } return false; };
-    document.addEventListener("touchstart", e => {
-      const t = e.touches[0]; g = null;
-      // 화면 양 끝 24px은 휴대폰의 「뒤로」 동작에 맡긴다
-      if(e.touches.length > 1 || !$("run").hidden || !$("dlg").hidden || t.clientX < 24 || t.clientX > innerWidth - 24 || own(e.target)) return;
-      g = {x: t.clientX, y: t.clientY, at: Date.now()};
-    }, {passive: true});
-    document.addEventListener("touchcancel", () => { g = null; }, {passive: true});
-    document.addEventListener("touchend", e => {
-      if(!g) return; const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, ms = Date.now() - g.at; g = null;
-      if(Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 2 || ms > 800 || String(getSelection())) return;
-      this.tabMove(dx < 0 ? 1 : -1);
-    }, {passive: true});
-  },
-  tabMove(d){
-    const b = [...document.querySelectorAll("nav button")], n = b[b.findIndex(x => x.classList.contains("on")) + d]; if(!n) return;
-    this.tab(n.dataset.t); scrollTo(0, 0);
-    const s = $("t-" + n.dataset.t), c = d > 0 ? "fromR" : "fromL"; s.classList.add(c); setTimeout(() => s.classList.remove(c), 250);
-  },
-  tab(k){
-    if(!$("t-"+k)) k = "beans";
-    document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "t-"+k));
-    document.querySelectorAll("nav button").forEach(b => { b.classList.toggle("on", b.dataset.t === k); if(b.dataset.t === k) $("tabs").scrollLeft = b.offsetLeft - ($("tabs").clientWidth - b.offsetWidth) / 2; });
+  /* ---------- 큰 항목 3개(구매·로스팅·추출)와 그 안의 화면 ---------- */
+  GROUPS: [
+    {name: "구매", icon: "🛒", tabs: [["buy", "생두 찾기"], ["beans", "내 생두"]], extra: []},
+    {name: "로스팅", icon: "🔥", tabs: [["day", "로스팅"], ["log", "기록"]], extra: [["plan", "프로파일 추천"], ["roast", "상세 세션"]]},
+    {name: "추출", icon: "☕", tabs: [["brew", "추출"], ["diag", "맛 진단"]], extra: []}
+  ],
+  cur: null, last: ["buy", "day", "brew"], pos: {}, seen: {}, rev: 0,
+  groupOf(k){ return this.GROUPS.findIndex(g => [...g.tabs, ...g.extra].some(t => t[0] === k)); },
+  // 다른 항목이면 마지막에 보던 화면과 위치로, 지금 항목을 다시 누르면 그 항목의 첫 화면으로 간다
+  goGroup(i){ if(this.swipeEnd) this.swipeEnd(); if(this.groupOf(this.cur) === i) this.tab(this.GROUPS[i].tabs[0][0]); else { const k = this.last[i], y = this.pos[k] || 0; this.tab(k); scrollTo(0, y); } },
+  tab(k, swiped){
+    if(this.groupOf(k) < 0) k = "day";
+    if(this.swipeEnd && !swiped) this.swipeEnd();
+    if(this.cur) this.pos[this.cur] = scrollY;
+    const i = this.groupOf(k), g = this.GROUPS[i]; this.cur = k; this.last[i] = k;
+    document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "t-" + k));
+    this.navMark(i);
+    $("subs").innerHTML = [...g.tabs, ...g.extra.filter(t => t[0] === k)].map(([t, l]) => `<button data-t="${t}" class="${t === k ? "on" : ""}" ${t === k ? 'aria-current="page"' : ""} onclick="app.tab('${t}')">${l}</button>`).join("");
+    if(swiped){ scrollTo(0, this.pos[k] || 0); if(this.seen[k] !== this.rev) setTimeout(() => { if(this.cur === k && !this.swipeEnd) this.refresh(k); }, 60); }
+    else { this.refresh(k); scrollTo(0, 0); }
     if(k === "roast") this.draw();
+  },
+  navMark(i){ document.querySelectorAll("nav button").forEach((b, n) => { b.classList.toggle("on", n === i); if(n === i) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }); },
+  refresh(k){
     if(k === "log") this.renderLog();
     if(k === "beans") this.renderBeans();
     if(k === "day") this.dayRender();
     if(k === "buy") this.buyOpen();
     if(k === "brew"){ this.brewBatchOpts(); this.brew(); }
+    this.seen[k] = this.rev;
+  },
+  /* ---------- 옆으로 밀어 큰 항목 넘기기: 화면이 손가락을 바로 따라온다 ---------- */
+  swipeInit(){
+    this.drop("roast-gesture"); let g = null;
+    // 좌우로 움직이는 칸(슬라이더, 온도 곡선, 옆으로 넘치는 글)과 입력 중인 칸에서 시작한 것은 넘기지 않는다
+    const own = el => { for(; el && el !== document.body; el = el.parentElement){ if(el.matches("nav,input[type=range],svg,#run,.ov,#savebar") || (el === document.activeElement && el.matches("input,textarea")) || (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX))) return true; } return false; };
+    const clear = el => { el.classList.remove("peek", "move"); el.style.transform = el.style.top = el.style.transition = ""; };
+    const drag = dx => {
+      const d = dx < 0 ? 1 : -1, n = this.GROUPS[g.i + d] ? $("t-" + this.last[g.i + d]) : null;
+      if(g.next !== n){ if(g.next) clear(g.next); g.next = n; g.d = d;
+        if(n){ n.style.top = scrollY - (this.pos[this.last[g.i + d]] || 0) + "px"; n.classList.add("peek", "move"); } }
+      g.dx = n ? dx : dx * .2; // 처음과 끝에서는 조금만 끌려온다
+      g.el.style.transform = `translateX(${g.dx}px)`; if(n) n.style.transform = `translateX(${g.dx + d * innerWidth}px)`;
+    };
+    const settle = go => {
+      const h = g, W = innerWidth; g = null; if(!h || !h.on) return;
+      go = go && !!h.next; const ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : Math.max(80, Math.min(170, 170 * (go ? W - Math.abs(h.dx) : Math.abs(h.dx) * 2) / W));
+      if(go) this.navMark(h.i + h.d);
+      let t = 0; this.swipeEnd = () => { clearTimeout(t); this.swipeEnd = null; clear(h.el); if(h.next) clear(h.next); if(go) this.tab(this.last[h.i + h.d], true); };
+      if(!ms) return this.swipeEnd();
+      [h.el, h.next].forEach(el => { if(el) el.style.transition = `transform ${ms}ms cubic-bezier(.2,.7,.3,1)`; });
+      h.el.style.transform = `translateX(${go ? -h.d * W : 0}px)`; if(h.next) h.next.style.transform = `translateX(${go ? 0 : h.d * W}px)`;
+      t = setTimeout(this.swipeEnd, ms);
+    };
+    document.addEventListener("touchstart", e => {
+      const t = e.touches[0];
+      if(e.touches.length > 1){ settle(false); g = null; return; }
+      if(this.swipeEnd) this.swipeEnd(); // 넘어가는 중에 또 밀면 기다리지 않고 바로 이어서 넘긴다
+      g = null; if(!$("run").hidden || !$("dlg").hidden || own(e.target)) return;
+      g = {x: t.clientX, y: t.clientY, i: this.groupOf(this.cur), el: $("t-" + this.cur), dx: 0, tr: [[e.timeStamp, t.clientX]]};
+    }, {passive: true});
+    document.addEventListener("touchmove", e => {
+      if(!g) return; const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if(!g.on){
+        if(Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+        if(Math.abs(dx) < Math.abs(dy) * 1.2 || String(getSelection())){ g = null; return; }
+        g.on = true; g.el.classList.add("move");
+      }
+      g.tr.push([e.timeStamp, t.clientX]); while(g.tr.length > 2 && e.timeStamp - g.tr[0][0] > 100) g.tr.shift();
+      drag(dx);
+    }, {passive: true});
+    document.addEventListener("touchcancel", () => settle(false), {passive: true});
+    document.addEventListener("touchend", e => {
+      if(!g || !g.on){ g = null; return; }
+      // 화면의 5분의 1을 밀었거나, 짧아도 빠르게 튕기면 넘긴다. 되돌리는 방향으로 튕기면 취소한다
+      const a = g.tr[0], b = g.tr[g.tr.length - 1], v = -g.d * (b[1] - a[1]) / Math.max(1, e.timeStamp - a[0]), far = Math.abs(g.dx);
+      settle(v > -.2 && (far > innerWidth / 5 || (far > 16 && v > .25)));
+    }, {passive: true});
   },
 
   /* ---------- 1. 프로파일 추천 ---------- */
@@ -1007,7 +1076,7 @@ const app = {
     [...files].forEach(f => f.text().then(async t => {
       let list;
       try { list = [].concat(JSON.parse(t)); } catch(e){ return this.notify(f.name + ": JSON을 읽을 수 없습니다."); }
-      if(list[0] && list[0].app === "roast-note"){ this.notify("전체 백업 파일입니다. 「배치 기록 → 전체 백업 → 백업 불러오기」에서 불러와 주세요."); return; }
+      if(list[0] && list[0].app === "roast-note"){ this.notify("전체 백업 파일입니다. 「로스팅 → 기록 → 백업·내보내기 → 백업 불러오기」에서 불러와 주세요."); return; }
       for(const b of list){
         if(!this.validBean(b)){ this.notify(f.name + ": bean.json 형식이 올바르지 않습니다 (id, name, profileId, purchasedG 필요)."); continue; }
         // 이미 있는 생두는 묻고 바꾼다(정보 수정으로 고친 칸은 바꾼 뒤에도 유지)
@@ -1136,10 +1205,10 @@ const app = {
       for(const u of urls){
         try { const r = await fetch(u, {cache: "no-store"}); if(r.ok){ this.market = await r.json(); break; } } catch(e){}
       }
-      if(!this.market){ $("buy-head").innerHTML = '<h2>생두 구매</h2><p>생두 목록을 불러오지 못했습니다. 인터넷 연결을 확인하거나, Claude에게 「생두 시세 갱신해 줘」라고 요청하세요.</p>'; return; }
+      if(!this.market){ $("buy-head").innerHTML = '<h2>생두 찾기</h2><p>생두 목록을 불러오지 못했습니다. 인터넷 연결을 확인하거나, Claude에게 「생두 시세 갱신해 줘」라고 요청하세요.</p>'; return; }
       this.buyPrepare(); this.buyFilters();
     }
-    this.buyRender();
+    this.buyRender(!!this.buyShown);
   },
   // 가성비 지수 = 같은 조건(국가·가공·게이샤 여부, 둘 다 알면 등급도 같음) 1kg 가격 중앙값 ÷ 이 생두 1kg 가격 × 100. 3개 이상일 때만.
   // 게이샤는 같은 나라·가공에서도 가격대가 따로 놀아서(파나마 워시드 1.7만 원 vs 게이샤 16만 원) 따로 묶는다.
@@ -1231,12 +1300,15 @@ const app = {
     const counts = Object.keys(src).map(k => `${src[k].name} ${m.items.filter(i => i.site === k).length}`).join(" · ");
     const age = Math.floor((Date.now() - new Date(String(m.updated).replace(" ", "T") + ":00+09:00")) / 86400000);
     const ageTxt = isNaN(age) ? "" : age <= 0 ? "오늘" : `${age}일 전`;
-    $("buy-head").innerHTML = `<h2>생두 구매</h2><div class="small">목록 기준 ${esc(m.updated)} (${ageTxt}) · ${counts}개 · <b>가격은 모두 1kg 기준</b> (커피리브레는 1kg 소분가)</div>
+    $("buy-head").innerHTML = `<h2>생두 찾기</h2><div class="small">목록 기준 ${esc(m.updated)} (${ageTxt}) · ${counts}개 · <b>가격은 모두 1kg 기준</b> (커피리브레는 1kg 소분가)</div>
       ${age >= 7 ? `<div class="alert">목록이 ${age}일 지났습니다. 구매 전에 「지금 갱신」으로 최신 가격을 받으세요.</div>` : ""}
-      <div class="row" style="margin-top:8px"><a class="sec" style="padding:9px 14px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);text-decoration:none" href="https://github.com/yun3754-ops/roast-note/actions/workflows/market.yml" target="_blank" rel="noopener">지금 갱신 (GitHub)</a>
+      <details class="small" ${age >= 7 ? "open" : ""}><summary style="cursor:pointer">목록 새로 받기</summary><div class="row" style="margin-top:8px"><a class="sec" style="padding:9px 14px;border:1px solid var(--accent);border-radius:8px;color:var(--accent);text-decoration:none" href="https://github.com/yun3754-ops/roast-note/actions/workflows/market.yml" target="_blank" rel="noopener">지금 갱신 (GitHub)</a>
         <button class="sec" onclick="app.market = null; app.buyOpen().then(() => app.notify('목록 기준 ' + app.market.updated))">새 목록 받기</button></div>
       <p class="small">「지금 갱신」을 누르면 GitHub 화면이 열립니다. 로그인된 상태에서 <b>Run workflow</b>를 누르면 5~10분 뒤 세 판매처의 새 목록이 올라오고, 그때 「새 목록 받기」를 누르세요. 세일·품절은 수시로 바뀌니 결제 전에 판매처에서 확인하세요. 결제는 각 사이트에서 합니다.</p>
-      <details class="small"><summary style="cursor:pointer">가성비 지수란?</summary><p>같은 국가·같은 가공·게이샤 여부(둘 다 등급이 있으면 같은 등급)인 생두들의 1kg 가격 중앙값 ÷ 이 생두의 1kg 가격 × 100입니다. 100보다 크면 같은 조건 가운데 싼 편입니다. 비교 대상이 3개 미만이면 표시하지 않습니다. 이 앱이 정한 계산식이고 맛 품질을 뜻하지 않습니다. 「연습용 가격대」는 지식 베이스 8장의 「kg당 1.8~2.5만 원대 워시드」입니다.</p></details>`;
+      </details><details class="small"><summary style="cursor:pointer">가성비 지수란?</summary><p>같은 국가·같은 가공·게이샤 여부(둘 다 등급이 있으면 같은 등급)인 생두들의 1kg 가격 중앙값 ÷ 이 생두의 1kg 가격 × 100입니다. 100보다 크면 같은 조건 가운데 싼 편입니다. 비교 대상이 3개 미만이면 표시하지 않습니다. 이 앱이 정한 계산식이고 맛 품질을 뜻하지 않습니다. 「연습용 가격대」는 지식 베이스 8장의 「kg당 1.8~2.5만 원대 워시드」입니다.</p></details>`;
+    const on = ["country", "proc", "tier", "var", "year", "decaf", "dmethod", "level", "max"].filter(k => $("bf-" + k).value).length + (this.flavorSel.length ? 1 : 0)
+      + [...document.querySelectorAll(".bf-score")].filter(e => e.value).length + ["new", "practice"].filter(k => $("bf-" + k).checked).length;
+    $("bf-more-sum").textContent = on ? `(${on}개 적용 중)` : "";
     const list = this.buyList(); if(!more) this.buyShown = 40;
     $("buy-decaf").innerHTML = $("bf-decaf").value === "only" || $("bf-dmethod").value || $("bf-proc").value === "디카페인" ? this.decafSummary(list) : "";
     $("buy-list").innerHTML = `<div class="small" style="margin:0 2px 6px">${list.length}개</div>` + list.slice(0, this.buyShown).map(i => this.buyCard(i)).join("")
@@ -1344,7 +1416,7 @@ const app = {
         density: null, moisture: i.moisture || null, expensive, profileId: info.profileId, sellerRoast: info.sr, targetLevel: lv,
         adjustments: [], batchPlan: plan, notes, batches: []};
       this.saveBeans(); this.openGuide[bid] = true;
-      this.saved("내 생두에 등록했습니다. 「내 생두」 탭에서 가이드를 확인하세요.");
+      this.saved("내 생두에 등록했습니다. 「구매 → 내 생두」에서 가이드를 확인하세요.");
     }
     this.cart = this.cart.filter(x => x.id !== i.id); this.cartSave(); this.buyReg = null; this.buyRegRender(); this.buyRender(true); this.renderBeans();
   },
@@ -1504,7 +1576,7 @@ const app = {
       <td style="width:110px"><input type="number" inputmode="decimal" placeholder="${b.weight}g 중" value="${b.out ?? ""}" data-bid="${esc(b.id)}" onchange="app.daySetOut(this.dataset.bid, this)"></td><td class="small" id="dl-${esc(b.id)}">${this.lossText(b)}</td></tr>`).join("");
     return `<div class="card"><h2>${r.finished ? "오늘 결과 · 배출 무게 입력" : `진행 중인 연속 로스팅 (배치 ${r.i + 1}/${r.q.length})`}</h2>
       ${recs.length ? `<table><tr><th></th><th>배치</th><th>배출 g</th><th>감량</th></tr>${rows}</table>` : '<p class="small">아직 끝난 배치가 없습니다.</p>'}
-      ${recs.some(x => /비교/.test(x.note || "")) ? '<p class="small">배전도 비교 배치는 숙성 뒤 나란히 커핑해 산미·단맛·쓴맛 차이를 보고 취향 지점을 정하세요(지식 베이스 7.2). 평가는 「배치 기록」의 숙성 후 평가 칸에 남기면 됩니다.</p>' : ""}
+      ${recs.some(x => /비교/.test(x.note || "")) ? '<p class="small">배전도 비교 배치는 숙성 뒤 나란히 커핑해 산미·단맛·쓴맛 차이를 보고 취향 지점을 정하세요(지식 베이스 7.2). 평가는 「기록」의 숙성 후 평가 칸에 남기면 됩니다.</p>' : ""}
       <div class="row" style="margin-top:8px">${r.finished ? `<button class="sec" onclick="app.runClear()">정리 완료 (이 카드 닫기)</button>` : `<button class="pri" onclick="app.runOpen()">진행 화면으로</button>`}</div></div>`;
   },
   lossText(b){
@@ -1875,7 +1947,7 @@ const app = {
     out.supplier = /커피\s*리브레|coffee\s*libre/i.test(both) ? "커피리브레" : /세웅|sewoong|SW\.ONLY/i.test(both) ? "세웅지씨" : /GSC|지에스씨/i.test(both) ? "GSC" : "";
     // 커피리브레 일반 상품 페이지의 가격은 포대(Bulk) kg당 단가다. 1kg 소분 상품이 아니면 kg당 가격으로 넣지 않는다.
     if(out.supplier === "커피리브레" && out.price && !/1\s*kg\s*소분/i.test(both)){
-      out.extra.push(`커피리브레 상품 페이지 가격 ${out.price.toLocaleString("ko-KR")}원은 포대 단위(Bulk) kg당 가격입니다. 1kg로 샀다면 소분가를 kg당 가격에 넣으세요(「생두 구매」 탭에 1kg 가격이 있습니다).`);
+      out.extra.push(`커피리브레 상품 페이지 가격 ${out.price.toLocaleString("ko-KR")}원은 포대 단위(Bulk) kg당 가격입니다. 1kg로 샀다면 소분가를 kg당 가격에 넣으세요(「구매 → 생두 찾기」에 1kg 가격이 있습니다).`);
       out.price = null;
     }
     out.prices = [...new Set([...both.matchAll(/([0-9][0-9,]{3,})\s*원/g)].map(m => m[1]))].slice(0, 4);
@@ -1932,10 +2004,11 @@ const app = {
     this.ocrTexts = [[], []]; $("ocr-reset").hidden = true; $("ocr-raw").hidden = true;
     $("nb-sr-from").value = ""; $("nb-sr-to").value = ""; $("nb-level").value = ""; this.nbLevelHint();
     $("nb-expensive").checked = false; $("nb-box").open = false;
-    this.saved("등록했습니다. 아래에서 가이드를 확인하세요.");
+    $("reg-box").open = false; this.saved("등록했습니다. 가이드를 확인하세요.");
+    const c = [...document.querySelectorAll("#beans-out .card")].find(x => x.dataset.id === id); if(c) c.scrollIntoView({block: "start"});
   },
   delBean(id){
-    this.ask("이 생두를 목록에서 삭제할까요? 저장된 배치 기록은 「배치 기록」 탭에 남습니다.").then(ok => { if(ok){ delete this.beans[id]; this.saveBeans(); this.renderBeans(); } });
+    this.ask("이 생두를 목록에서 삭제할까요? 저장된 배치 기록은 「로스팅 → 기록」에 남습니다.").then(ok => { if(ok){ delete this.beans[id]; this.saveBeans(); this.renderBeans(); } });
   },
   // 「이 생두로 로스팅」: 오늘 로스팅 계획에 이 생두가 없으면 추가하고 계획 화면으로 간다
   roastBean(id){ if(!this.day.rows.some(r => r.beanId === id)) this.dayAddRow(id, true); this.tab("day"); },
@@ -1986,14 +2059,14 @@ const app = {
       <tr><td>비율</td><td>1:15~1:17 (예: 20g → 300~340g)</td></tr><tr><td>물 온도</td><td>${lv.temp}</td></tr>
       <tr><td>분쇄도</td><td>중간~중간 가늘게 (굵은 설탕 정도)</td></tr><tr><td>뜸</td><td>원두의 2~3배 물(20g 기준 40~60g), 30~45초</td></tr>
       <tr><td>총 시간</td><td>2:30~3:30 (V60 기준)</td></tr><tr><td>목표</td><td>EY 18~22% · TDS 1.15~1.45%</td></tr></table>
-      <p class="small">맛이 어긋나면 「진단」 탭에서 증상별 조정 순서를 확인하세요.</p>
+      <p class="small">맛이 어긋나면 「추출 → 맛 진단」에서 증상별 조정 순서를 확인하세요.</p>
       ${bean.notes ? `<p class="small">메모: ${esc(bean.notes)}</p>` : ""}
       <p class="small">상세 가이드: <code>beans/${esc(bean.id)}/guide.md</code></p>`;
   },
   renderBeans(){
     const list = Object.values(this.beans), box = $("beans-out");
     this.renderBeanSelect();
-    if(!list.length){ box.innerHTML = '<div class="card">등록된 생두가 없습니다. 위의 「생두 직접 등록」에 입력하거나, 구매 화면 캡처를 Claude에게 보내면 <code>beans/</code> 폴더에 등록해 줍니다.</div>'; return; }
+    if(!list.length){ box.innerHTML = '<div class="card">등록된 생두가 없습니다. 아래 「새 생두 등록」에 입력하거나, 구매 화면 캡처를 Claude에게 보내면 <code>beans/</code> 폴더에 등록해 줍니다.</div>'; return; }
     list.sort((a, b) => this.isConsumed(a) - this.isConsumed(b));
     box.innerHTML = list.map(b => {
       const rem = this.remainingG(b), cap = b.purchasedG + this.stockOf(b).reduce((x, e) => x + (e.type === "green_in" ? Number(e.g) || 0 : 0), 0), pct = Math.min(100, Math.round(rem / cap * 100)), rg = this.roastedG(b), done = this.isConsumed(b), open = !!this.openGuide[b.id];
@@ -2004,11 +2077,13 @@ const app = {
         ${done ? "" : this.beanSuggest(b)}
         ${!done && kindOf(b.name + " " + (b.variety || "")) === "gesha" && !["gesha", "anaerobic", "natural"].includes(b.profileId) ? `<div class="small warn">이름은 게이샤인데 프로파일이 「${esc(this.profileOf(b).name)}」입니다. 「정보 수정」에서 바꿀 수 있습니다.</div>` : ""}
         <div class="row" style="margin-top:8px">
-          <button class="sec" onclick="app.toggleGuide(this.closest('.card').dataset.id)">가이드 ${open ? "접기" : "보기"}</button>
-          ${done ? "" : `<button class="pri" onclick="app.roastBean(this.closest('.card').dataset.id)">이 생두로 로스팅</button><button class="sec" onclick="app.markConsumed(this.closest('.card').dataset.id)">소비 완료 처리</button>`}
-          <button class="sec" onclick="app.exportBean(this.closest('.card').dataset.id)">기록 포함 JSON 내보내기</button>
+          ${done ? "" : `<button class="pri" onclick="app.roastBean(this.closest('.card').dataset.id)">이 생두로 로스팅</button>`}
+          <button class="sec" onclick="app.toggleGuide(this.closest('.card').dataset.id)">가이드 ${open ? "접기" : "보기"}</button></div>
+        <details class="small" style="margin-top:8px"><summary style="cursor:pointer">수정·삭제·내보내기</summary><div class="row" style="margin-top:8px">
           <button class="sec" onclick="app.edit('bean', this.closest('.card').dataset.id)">정보 수정</button>
-          <button class="sec" onclick="app.delBean(this.closest('.card').dataset.id)">삭제</button></div>
+          ${done ? "" : `<button class="sec" onclick="app.markConsumed(this.closest('.card').dataset.id)">소비 완료 처리</button>`}
+          <button class="sec" onclick="app.exportBean(this.closest('.card').dataset.id)">기록 포함 JSON 내보내기</button>
+          <button class="sec" onclick="app.delBean(this.closest('.card').dataset.id)">삭제</button></div></details>
         ${this.editing && this.editing.kind === "bean" && this.editing.id === b.id ? this.beanEditHtml(b) : ""}
         ${open ? this.guideHtml(b) : ""}</div>`;
     }).join("");
